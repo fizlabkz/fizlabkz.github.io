@@ -11,7 +11,7 @@ const pfmt = p => !Number.isFinite(p) ? "–" : p < 0.001 ? "< 0,001" : n1(p, 3)
 const GROUP = { exp: "Эксперименттік", ctrl: "Бақылау" };
 let sim = null;
 
-function render(html) { sim = null; app.innerHTML = html; window.scrollTo(0, 0); }
+function render(html) { if (sim && sim.dispose) { try { sim.dispose(); } catch (e) { console.warn(e); } } sim = null; app.innerHTML = html; window.scrollTo(0, 0); }
 function loop() { if (sim) sim.frame(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 

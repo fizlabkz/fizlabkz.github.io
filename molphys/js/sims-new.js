@@ -1,20 +1,21 @@
 /* Жаңа модельдер: агрегаттық күйлер, жылуөткізгіштік, термодинамикалық цикл, жылулық сәулелену */
 import { prep, axes, COL, fmt, $ } from "./sims-core.js";
+import { View3D, THREE, heatColor } from "./view3d.js";
 
 const mono = () => getComputedStyle(document.body).getPropertyValue("--f-mono");
 
 /* =================== 5. АГРЕГАТТЫҚ КҮЙЛЕР (Леннард-Джонс) =================== */
 export const TPL_states = {
   stage: `<div class="stage">
-    <div class="screen"><span class="tag">Бөлшектер · 2D модель</span><canvas id="stBox" width="640" height="390"></canvas></div>
+    <div class="screen"><span class="tag">Бөлшектер · 3D модель</span><canvas id="stBox" width="640" height="420"></canvas></div>
     <div class="screen"><span class="tag">Бір бөлшекке келетін энергия</span><canvas id="stGraph" width="640" height="170"></canvas></div>
     <div class="legend"><span><i style="background:var(--hot)"></i>орташа кинетикалық энергия (температура)</span><span><i style="background:var(--accent)"></i>өзара әсерлесудің потенциалдық энергиясы</span></div>
   </div>`,
   panel: `<div class="panel">
     <h2>Заттың агрегаттық күйлері</h2>
-    <div class="goal"><span class="chip">7 · §21</span><span class="chip">8.3.1.4</span><span class="chip">8.3.1.5</span><span class="chip">10 · §27, §47</span></div>
+    <div class="goal"><span class="chip">7.3.1.1</span><span class="chip">8.3.1.4</span><span class="chip">8.3.1.5</span><span class="chip">10.2.1.2</span></div>
     <p style="margin:0;font-size:14px;color:var(--muted)">Бөлшектердің өзара тартылуы мен жылулық қозғалысы заттың қатты, сұйық және газ күйлерін қалай анықтайды. Балқу мен булану кезінде энергия қайда жұмсалады.</p>
-    <div class="ctrl"><label for="stT">Температура (жылыту / суыту)</label><output id="stTo">0,15</output><input id="stT" type="range" min="0.05" max="2" step="0.01" value="0.15"></div>
+    <div class="ctrl"><label for="stT">Температура (жылыту / суыту)</label><output id="stTo">0,25</output><input id="stT" type="range" min="0.05" max="2.5" step="0.01" value="0.25"></div>
     <label class="check"><input type="checkbox" id="stBonds" checked> Көрші бөлшектердің байланысын көрсету</label>
     <div class="btns"><button class="primary" id="stReset">Кристалдан бастау</button><button id="stPause">Тоқтату</button></div>
     <dl class="readout">
@@ -22,83 +23,95 @@ export const TPL_states = {
       <dt>Бір бөлшектің орташа көрші саны</dt><dd id="stNb">–</dd>
       <dt>Нақты температура (модельде)</dt><dd id="stTr">–</dd>
     </dl>
-    <p class="muted small" style="margin:0">Температура шартты бірлікпен берілген (kT/ε). Шамамен 0,4-тен төмен – кристалл, 0,45–0,9 – сұйық, одан жоғары – газ.</p>
+    <p class="muted small" style="margin:0">Температура шартты бірлікпен берілген (kT/ε). Шамамен 0,4-тен төмен – кристалл, 0,45–1,1 – сұйық (жоғарырақ температурада бумен бірге), 1,3-тен жоғары – газ.</p>
   </div>`
 };
 export function mountStates() {
-  const box = prep($("stBox")), gr = prep($("stGraph"));
-  const N = 110, Lx = 36, Ly = 22, rc = 2.5, rc2 = rc * rc, g = 0.05, dt = 0.004, SUB = 12, tau = 0.4;
-  const sc = box.W / Lx;
-  let T0 = 0.15, paused = false, x, y, vx, vy, ax, ay, pe = 0, histK = [], histU = [], track = [], fc = 0, nbAvg = 0, phase = "–";
+  const gr = prep($("stGraph"));
+  const N = 108, Lx = 10, Ly = 11, Lz = 10, rc = 2.5, rc2 = rc * rc, g = 0.05, dt = 0.004, SUB = 12, tau = 0.4;
+  const v3 = new View3D($("stBox"), { box: [Lx, Ly, Lz], cam: [1.15, 0.85, 1.75] }); v3.box(Lx, Ly, Lz);
+  const P = v3.particles(N, 0.45, COL.accent, 16);
+  const MB = N * 8, bpos = new Float32Array(MB * 6);
+  const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.BufferAttribute(bpos, 3)); bg.setDrawRange(0, 0);
+  const bonds = new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: new THREE.Color(COL.muted || "#888"), transparent: true, opacity: 0.6 }));
+  bonds.frustumCulled = false; v3.root.add(bonds);
+  let T0 = 0.25, paused = false, x, y, z, vx, vy, vz, ax, ay, az, pe = 0, histK = [], histU = [], fc = 0, nbAvg = 0, phase = "–";
   function forces() {
-    ax.fill(0); pe = 0;
+    ax.fill(0); az.fill(0); pe = 0;
     for (let i = 0; i < N; i++) ay[i] = -g;
     for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
-      const dx = x[j] - x[i], dy = y[j] - y[i], r2 = dx * dx + dy * dy;
+      const dx = x[j] - x[i], dy = y[j] - y[i], dz = z[j] - z[i], r2 = dx * dx + dy * dy + dz * dz;
       if (r2 > rc2) continue;
       const r2c = Math.max(r2, 0.64), ir2 = 1 / r2c, ir6 = ir2 * ir2 * ir2;
       const f = 24 * ir2 * ir6 * (2 * ir6 - 1);
-      ax[i] -= f * dx; ay[i] -= f * dy; ax[j] += f * dx; ay[j] += f * dy;
+      ax[i] -= f * dx; ay[i] -= f * dy; az[i] -= f * dz; ax[j] += f * dx; ay[j] += f * dy; az[j] += f * dz;
       pe += 4 * ir6 * (ir6 - 1);
     }
   }
   function init() {
-    x = new Float64Array(N); y = new Float64Array(N); vx = new Float64Array(N); vy = new Float64Array(N); ax = new Float64Array(N); ay = new Float64Array(N);
-    const a = 1.12, cols = 11; let k = 0;
-    for (let r = 0; k < N; r++) for (let c = 0; c < cols && k < N; c++, k++) {
-      x[k] = Lx / 2 - (cols - 1) * a / 2 + c * a + (r % 2 ? a / 2 : 0); y[k] = 0.6 + r * a * 0.866;
-      vx[k] = (Math.random() - 0.5) * 0.3; vy[k] = (Math.random() - 0.5) * 0.3;
+    const A = () => new Float64Array(N);
+    x = A(); y = A(); z = A(); vx = A(); vy = A(); vz = A(); ax = A(); ay = A(); az = A();
+    const a = 1.56, basis = [[0, 0, 0], [0.5, 0.5, 0], [0.5, 0, 0.5], [0, 0.5, 0.5]]; let k = 0;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let l = 0; l < 3; l++) for (const bb of basis) {
+      x[k] = Lx / 2 - 1.25 * a + (i + bb[0]) * a; y[k] = 0.55 + (j + bb[1]) * a; z[k] = Lz / 2 - 1.25 * a + (l + bb[2]) * a;
+      vx[k] = (Math.random() - 0.5) * 0.3; vy[k] = (Math.random() - 0.5) * 0.3; vz[k] = (Math.random() - 0.5) * 0.3; k++;
     }
-    forces(); histK = []; histU = []; track = [];
+    forces(); histK = []; histU = []; snap = null;
   }
-  function kinT() { let s = 0; for (let i = 0; i < N; i++) s += vx[i] * vx[i] + vy[i] * vy[i]; return s / (2 * N); }
+  function kinT() { let s = 0; for (let i = 0; i < N; i++) s += vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]; return s / (3 * N); }
+  const wall = (p, v, i, hi) => { if (p[i] < 0.5) { p[i] = 0.5; v[i] = Math.abs(v[i]); } else if (p[i] > hi - 0.5) { p[i] = hi - 0.5; v[i] = -Math.abs(v[i]); } };
   function step() {
     for (let s = 0; s < SUB; s++) {
-      for (let i = 0; i < N; i++) { vx[i] += 0.5 * dt * ax[i]; vy[i] += 0.5 * dt * ay[i]; x[i] += dt * vx[i]; y[i] += dt * vy[i];
-        if (x[i] < 0.5) { x[i] = 0.5; vx[i] = Math.abs(vx[i]); } else if (x[i] > Lx - 0.5) { x[i] = Lx - 0.5; vx[i] = -Math.abs(vx[i]); }
-        if (y[i] < 0.5) { y[i] = 0.5; vy[i] = Math.abs(vy[i]); } else if (y[i] > Ly - 0.5) { y[i] = Ly - 0.5; vy[i] = -Math.abs(vy[i]); } }
+      for (let i = 0; i < N; i++) { vx[i] += 0.5 * dt * ax[i]; vy[i] += 0.5 * dt * ay[i]; vz[i] += 0.5 * dt * az[i];
+        x[i] += dt * vx[i]; y[i] += dt * vy[i]; z[i] += dt * vz[i]; wall(x, vx, i, Lx); wall(y, vy, i, Ly); wall(z, vz, i, Lz); }
       forces();
-      for (let i = 0; i < N; i++) { vx[i] += 0.5 * dt * ax[i]; vy[i] += 0.5 * dt * ay[i]; }
+      for (let i = 0; i < N; i++) { vx[i] += 0.5 * dt * ax[i]; vy[i] += 0.5 * dt * ay[i]; vz[i] += 0.5 * dt * az[i]; }
       const Tk = kinT(), lam = Math.sqrt(Math.max(0.8, Math.min(1.25, 1 + dt / tau * (T0 / Math.max(Tk, 1e-4) - 1))));
-      for (let i = 0; i < N; i++) { vx[i] *= lam; vy[i] *= lam; }
+      for (let i = 0; i < N; i++) { vx[i] *= lam; vy[i] *= lam; vz[i] *= lam; }
     }
-    histK.push(kinT()); histU.push(pe / N); if (histK.length > 600) { histK.shift(); histU.shift(); }
+    histK.push(1.5 * kinT()); histU.push(pe / N); if (histK.length > 600) { histK.shift(); histU.shift(); }
   }
   let snap = null, snapT = 0, mob = 0;
   function analyse() {
     let nb = 0, iso = 0; const cnt = new Uint8Array(N);
-    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const dx = x[j] - x[i], dy = y[j] - y[i]; if (dx * dx + dy * dy < 2.25) { cnt[i]++; cnt[j]++; } }
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const dx = x[j] - x[i], dy = y[j] - y[i], dz = z[j] - z[i]; if (dx * dx + dy * dy + dz * dz < 2.25) { cnt[i]++; cnt[j]++; } }
     for (let i = 0; i < N; i++) { nb += cnt[i]; if (cnt[i] <= 1) iso++; }
     nbAvg = nb / N;
+    /* қатты/сұйық: бұрын көрші болған жұптардың арақашықтығы қаншалықты өзгерді (бұрылу мен ығысуға тәуелсіз) */
     if (!snap || fc - snapT > 120) {
-      if (snap) { let mx = 0, my = 0, n = 0; for (let i = 0; i < N; i++) if (cnt[i] >= 3) { mx += x[i] - snap[0][i]; my += y[i] - snap[1][i]; n++; }
-        mx /= n || 1; my /= n || 1; let d = 0;
-        for (let i = 0; i < N; i++) if (cnt[i] >= 3) d += Math.hypot(x[i] - snap[0][i] - mx, y[i] - snap[1][i] - my);
+      if (snap) { let d = 0, n = 0;
+        for (const [i, j, d0] of snap) { const dd = Math.hypot(x[j] - x[i], y[j] - y[i], z[j] - z[i]); d += Math.abs(dd - d0); n++; }
         mob = n ? d / n : 9; }
-      snap = [Float64Array.from(x), Float64Array.from(y)]; snapT = fc;
+      snap = [];
+      for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const dd = Math.hypot(x[j] - x[i], y[j] - y[i], z[j] - z[i]); if (dd < 1.35) snap.push([i, j, dd]); }
+      snapT = fc;
     }
     const fg = iso / N;
-    if (fg > 0.6) phase = "газ";
-    else { phase = (mob < 0.5 ? "қатты (кристалл)" : "сұйық"); if (fg > 0.12) phase += " + бу"; }
+    if (fg > 0.6 || nbAvg < 2.2) phase = "газ";
+    else { phase = (mob < 0.3 ? "қатты (кристалл)" : "сұйық"); if (fg > 0.12) phase += " + бу"; }
   }
   function draw() {
-    const { ctx, W, H } = box; ctx.fillStyle = COL["sim-bg"]; ctx.fillRect(0, 0, W, H);
-    const X = v => v * sc, Y = v => H - v * sc;
-    if ($("stBonds").checked) { ctx.strokeStyle = COL.line; ctx.lineWidth = 2;
-      ctx.beginPath(); for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const dx = x[j] - x[i], dy = y[j] - y[i]; if (dx * dx + dy * dy < 1.69) { ctx.moveTo(X(x[i]), Y(y[i])); ctx.lineTo(X(x[j]), Y(y[j])); } } ctx.stroke(); }
-    for (let i = 0; i < N; i++) { const s = Math.hypot(vx[i], vy[i]) / Math.sqrt(2 * Math.max(T0, 0.05));
-      ctx.fillStyle = s > 1.3 ? COL.hot : COL.accent; ctx.beginPath(); ctx.arc(X(x[i]), Y(y[i]), 0.46 * sc, 0, Math.PI * 2); ctx.fill(); }
+    const vt = Math.sqrt(3 * Math.max(T0, 0.05)), rec = fc % 4 === 0;
+    for (let i = 0; i < N; i++) { P.set(i, x[i], y[i], z[i]); if (rec) P.color(i, heatColor(0.25 + 0.5 * Math.hypot(vx[i], vy[i], vz[i]) / vt / 1.6)); }
+    P.done();
+    bonds.visible = $("stBonds").checked;
+    if (bonds.visible) { let m = 0;
+      for (let i = 0; i < N && m < MB; i++) for (let j = i + 1; j < N && m < MB; j++) { const dx = x[j] - x[i], dy = y[j] - y[i], dz = z[j] - z[i];
+        if (dx * dx + dy * dy + dz * dz < 1.69) { bpos.set([x[i], y[i], z[i], x[j], y[j], z[j]], m * 6); m++; } }
+      bg.attributes.position.needsUpdate = true; bg.setDrawRange(0, m * 2); }
+    v3.render();
     const G = gr.ctx, L = 46, Tp = 20, Wd = gr.W - L - 14, Ht = gr.H - Tp - 26; G.fillStyle = COL["sim-bg"]; G.fillRect(0, 0, gr.W, gr.H);
-    const lo = -3, hi = 2;
+    const lo = -7, hi = 3;
     axes(G, L, Tp, Wd, Ht, { min: 0, max: 10, ticks: 5, f: v => fmt(v) }, { min: lo, max: hi, ticks: 5, f: v => fmt(v, 0) }, "t, с", "E/ε");
     const line = (arr, c) => { G.strokeStyle = c; G.lineWidth = 2; G.beginPath(); arr.forEach((v, i) => { const px = L + i / 600 * Wd, py = Tp + Ht - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * Ht; i ? G.lineTo(px, py) : G.moveTo(px, py); }); G.stroke(); };
     line(histK, COL.hot); line(histU, COL.accent);
   }
   $("stT").addEventListener("input", e => { T0 = +e.target.value; $("stTo").textContent = fmt(T0, 2); });
-  $("stReset").addEventListener("click", () => { T0 = 0.15; $("stT").value = 0.15; $("stTo").textContent = "0,15"; init(); });
+  $("stReset").addEventListener("click", () => { T0 = 0.25; $("stT").value = 0.25; $("stTo").textContent = fmt(0.25, 2); init(); });
   $("stPause").addEventListener("click", e => { paused = !paused; e.target.textContent = paused ? "Жалғастыру" : "Тоқтату"; });
   init();
-  return { frame() { if (!paused) step(); fc++; if (fc % 10 === 0) { analyse(); $("stPhase").textContent = phase; $("stNb").textContent = fmt(nbAvg, 1); $("stTr").textContent = fmt(kinT(), 2); } draw(); } };
+  return { frame() { if (!paused) step(); fc++; if (fc % 10 === 0) { analyse(); $("stPhase").textContent = phase; $("stNb").textContent = fmt(nbAvg, 1); $("stTr").textContent = fmt(kinT(), 2); } draw(); },
+    dispose() { v3.dispose(); } };
 }
 
 /* =================== 6. ЖЫЛУӨТКІЗГІШТІК =================== */
@@ -113,7 +126,7 @@ const MAT = {
 const matOpts = sel => Object.entries(MAT).map(([k, m]) => `<option value="${k}" ${k === sel ? "selected" : ""}>${m.n} (λ = ${String(m.k).replace(".", ",")} Вт/(м·К))</option>`).join("");
 export const TPL_heat = {
   stage: `<div class="stage">
-    <div class="screen"><span class="tag">Қабырғаның қимасы · ішкі жағы ыстық</span><canvas id="htBox" width="640" height="300"></canvas></div>
+    <div class="screen"><span class="tag">Екі қабырға · 3D · ішкі жағы ыстық</span><canvas id="htBox" width="640" height="320"></canvas></div>
     <div class="screen"><span class="tag">Сыртқы беттің температурасы, уақыт бойынша</span><canvas id="htGraph" width="640" height="200"></canvas></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>А материалы</span><span><i style="background:var(--hot)"></i>Б материалы</span></div>
   </div>`,
@@ -136,11 +149,28 @@ export const TPL_heat = {
   </div>`
 };
 export function mountHeat() {
-  const box = prep($("htBox")), gr = prep($("htGraph"));
-  const M = 60, h = 10;
+  const gr = prep($("htGraph"));
+  const M = 60, h = 10, SL = 300, SH = 120, SD = 130, GAP = 60, X0 = 40;
+  const v3 = new View3D($("htBox"), { box: [SL + 60, SH + 60, SD * 2 + GAP], cam: [1.0, 0.85, 1.15] });
+  const tmpC = new THREE.Color();
+  const slabMesh = [0, 1].map(si => {
+    const m = new THREE.InstancedMesh(new THREE.BoxGeometry(SL / M * 1.02, SH, SD), new THREE.MeshStandardMaterial({ roughness: 0.85 }), M);
+    const o = new THREE.Object3D();
+    for (let i = 0; i < M; i++) { o.position.set(X0 + (i + 0.5) * SL / M, 20 + SH / 2, si * (SD + GAP) + SD / 2); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, tmpC.set("#888")); }
+    v3.root.add(m);
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(10, SH + 14, SD + 14), new THREE.MeshStandardMaterial({ color: new THREE.Color(COL.hot || "#d33"), emissive: new THREE.Color(COL.hot || "#d33"), emissiveIntensity: 0.4 }));
+    plate.position.set(X0 - 6, 20 + SH / 2, si * (SD + GAP) + SD / 2); v3.root.add(plate);
+    v3.box(SL, SH, SD, si ? COL.hot : COL.accent, X0, 20, si * (SD + GAP), false);
+    return m;
+  });
+  let labs = [];
+  function mkLabels() {
+    labs.forEach(l => { v3.root.remove(l); l.material.map.dispose(); l.material.dispose(); });
+    labs = slabs.map((s, si) => { const l = v3.label((si ? "Б: " : "А: ") + s.m.n, si ? COL.hot : COL.accent, 28); l.position.set(X0 + SL / 2, 20 + SH + 22, si * (SD + GAP) + SD / 2); return l; });
+  }
   let d = 0.03, Ti = 80, Ta = 20, speed = 600, t = 0, slabs, hist;
   function mk(key) { return { m: MAT[key], T: new Float64Array(M).fill(Ta), hist: [] }; }
-  function reset() { slabs = [mk($("htA").value), mk($("htB").value)]; t = 0; }
+  function reset() { slabs = [mk($("htA").value), mk($("htB").value)]; t = 0; mkLabels(); }
   function solve(s, dts) {
     const { k, rho, c } = s.m, a = k / (rho * c), dx = d / (M - 1), r = a * dts / (dx * dx);
     const A = new Float64Array(M), B = new Float64Array(M), C = new Float64Array(M), D = new Float64Array(M);
@@ -167,23 +197,8 @@ export function mountHeat() {
   let fcount = 0;
   function tfmt(s) { return s < 3600 ? fmt(s / 60, 0) + " мин" : fmt(s / 3600, 1) + " сағ"; }
   function draw() {
-    const { ctx, W, H } = box; ctx.fillStyle = COL["sim-bg"]; ctx.fillRect(0, 0, W, H);
-    const L = 110, R = W - 30, top = 52, bh = 86, gap = 38, cw = (R - L) / M;
-    ctx.font = "600 12px " + mono(); ctx.textBaseline = "middle";
-    slabs.forEach((s, si) => {
-      const y0 = top + si * (bh + gap);
-      ctx.fillStyle = COL.hot; ctx.fillRect(L - 14, y0, 10, bh);
-      for (let i = 0; i < M; i++) { ctx.fillStyle = color(s.T[i]); ctx.fillRect(L + i * cw, y0, cw + 0.6, bh); }
-      ctx.strokeStyle = si ? COL.hot : COL.accent; ctx.lineWidth = 2; ctx.strokeRect(L, y0, R - L, bh);
-      ctx.fillStyle = COL.ink; ctx.textAlign = "right"; ctx.fillText((si ? "Б: " : "А: ") + s.m.n, L - 20, y0 + bh / 2 - 8);
-      ctx.fillStyle = COL.muted; ctx.font = "11px " + mono(); ctx.fillText(fmt(s.T[M - 1], 1) + " °C", L - 20, y0 + bh / 2 + 10); ctx.font = "600 12px " + mono();
-      // температура профилі
-      ctx.strokeStyle = COL.ink; ctx.lineWidth = 1.5; ctx.beginPath();
-      for (let i = 0; i < M; i++) { const px = L + (i + 0.5) * cw, py = y0 + bh - 6 - (s.T[i] - Math.min(Ta, 0)) / (100 - Math.min(Ta, 0)) * (bh - 12); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
-    });
-    ctx.fillStyle = COL.muted; ctx.textAlign = "left"; ctx.font = "11px " + mono();
-    ctx.fillText("ішкі жағы " + Ti + " °C", L - 14, 36); ctx.textAlign = "right"; ctx.fillText("сыртқы ауа " + Ta + " °C", R, 36);
-    ctx.textAlign = "center"; ctx.fillText("қалыңдығы " + fmt(d * 100, 0) + " см", (L + R) / 2, H - 14);
+    slabs.forEach((s, si) => { const m = slabMesh[si]; for (let i = 0; i < M; i++) m.setColorAt(i, tmpC.setStyle(color(s.T[i]))); m.instanceColor.needsUpdate = true; });
+    v3.render();
     const G = gr.ctx, Lg = 46, Tp = 20, Wd = gr.W - Lg - 14, Ht = gr.H - Tp - 26; G.fillStyle = COL["sim-bg"]; G.fillRect(0, 0, gr.W, gr.H);
     const tmax = 1200 * 3 * speed / 60, lo = Math.floor(Math.min(Ta, 0) / 10) * 10, hi = 100;
     axes(G, Lg, Tp, Wd, Ht, { min: 0, max: tmax, ticks: 4, f: v => tfmt(v) }, { min: lo, max: hi, ticks: 4, f: v => fmt(v) }, "t", "T, °C");
@@ -203,13 +218,14 @@ export function mountHeat() {
     const s0 = slabs[0], s1 = slabs[1];
     $("htA1").textContent = fmt(s0.T[M - 1], 1) + " °C / " + fmt(flux(s0), 0) + " Вт/м²";
     $("htB1").textContent = fmt(s1.T[M - 1], 1) + " °C / " + fmt(flux(s1), 0) + " Вт/м²";
-  } } };
+  } }, dispose() { v3.dispose(); } };
 }
 
 /* =================== 7. ТЕРМОДИНАМИКАЛЫҚ ЦИКЛ =================== */
 export const TPL_cycle = {
   stage: `<div class="stage">
-    <div class="screen"><span class="tag">p–V диаграммасы · 1 моль бір атомды идеал газ</span><canvas id="cyGraph" width="640" height="400"></canvas></div>
+    <div class="screen"><span class="tag">Цилиндрдегі газ · 3D</span><canvas id="cyBox" width="640" height="250"></canvas></div>
+    <div class="screen"><span class="tag">p–V диаграммасы · 1 моль бір атомды идеал газ</span><canvas id="cyGraph" width="640" height="360"></canvas></div>
     <div class="panel" style="padding:12px 14px">
       <span class="label">Цикл процестері</span>
       <div class="tablewrap"><table id="cyTable"><thead><tr><th class="l">Процесс</th><th>A, Дж</th><th>Q, Дж</th><th>ΔU, Дж</th></tr></thead><tbody></tbody></table></div>
@@ -241,7 +257,37 @@ export const TPL_cycle = {
 };
 export function mountCycle() {
   const gr = prep($("cyGraph"));
-  const R = 8.314, g = 5 / 3;
+  const R = 8.314, g = 5 / 3, RC = 60, XC = 30, NP = 70, pr = 4;
+  const v3 = new View3D($("cyBox"), { box: [440, 180, 160], cam: [0.3, 0.45, 0.95] });
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: new THREE.Color(c), roughness: 0.5, ...o });
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(RC, RC, 1, 40, 1, true), mat(COL.accent || "#36c", { transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false }));
+  cyl.rotation.z = Math.PI / 2; v3.root.add(cyl);
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(RC, 40), mat(COL.muted || "#888", { side: THREE.DoubleSide })); cap.rotation.y = Math.PI / 2; cap.position.set(XC, 90, 80); v3.root.add(cap);
+  const pist = new THREE.Mesh(new THREE.CylinderGeometry(RC + 3, RC + 3, 10, 40), mat(COL.muted || "#888", { metalness: 0.4 })); pist.rotation.z = Math.PI / 2; v3.root.add(pist);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 1, 16), mat(COL.muted || "#888", { metalness: 0.5 })); rod.rotation.z = Math.PI / 2; v3.root.add(rod);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(380, 8, 120), mat("#999", { emissiveIntensity: 0.6 })); plate.position.set(XC + 190, 90 - RC - 14, 80); v3.root.add(plate);
+  const P = v3.particles(NP, pr, COL.accent, 10);
+  const gp = Array.from({ length: NP }, () => { const a = Math.random() * 6.283, rr = Math.sqrt(Math.random()) * (RC - pr - 2); return { x: XC + 10 + Math.random() * 100, y: Math.cos(a) * rr, z: Math.sin(a) * rr, vx: Math.random() - 0.5, vy: Math.random() - 0.5, vz: Math.random() - 0.5 }; });
+  const tmpC = new THREE.Color(), CH = new THREE.Color(COL.hot || "#d33"), CC = new THREE.Color(COL.cold || "#36c"), CG = new THREE.Color("#888");
+  function draw3D(V, T, Q, Vmax, Tmin, Tmax) {
+    const Lc = 40 + V / Vmax * 330, xe = XC + Lc;
+    cyl.scale.y = Lc; cyl.position.set(XC + Lc / 2, 90, 80);
+    pist.position.set(xe + 5, 90, 80);
+    const rl = 440 - xe - 10; rod.scale.y = Math.max(1, rl); rod.position.set(xe + 10 + rl / 2, 90, 80);
+    const pc = Q > 1e-6 ? CH : Q < -1e-6 ? CC : CG; plate.material.color.copy(pc); plate.material.emissive.copy(pc);
+    const sp = 2.6 * Math.sqrt(T / 400), lim = RC - pr - 1, tu = (T - Tmin) / Math.max(1, Tmax - Tmin);
+    gp.forEach((q, i) => {
+      const n = Math.hypot(q.vx, q.vy, q.vz) || 1; q.vx *= sp / n; q.vy *= sp / n; q.vz *= sp / n;
+      q.x += q.vx; q.y += q.vy; q.z += q.vz;
+      if (q.x < XC + pr) { q.x = XC + pr; q.vx = Math.abs(q.vx); }
+      if (q.x > xe - pr) { q.x = xe - pr; q.vx = -Math.abs(q.vx); }
+      const rr = Math.hypot(q.y, q.z);
+      if (rr > lim) { const ny = q.y / rr, nz = q.z / rr, vn = q.vy * ny + q.vz * nz; if (vn > 0) { q.vy -= 2 * vn * ny; q.vz -= 2 * vn * nz; } q.y = ny * lim; q.z = nz * lim; }
+      P.set(i, q.x, 90 + q.y, 80 + q.z);
+    });
+    P.done(); const c = heatColor(0.15 + 0.75 * tu); for (let i = 0; i < NP; i++) P.color(i, c);
+    v3.render();
+  }
   let type = "rect", segs = [], path = [], u = 0;
   function build() {
     segs = [];
@@ -289,19 +335,22 @@ export function mountCycle() {
     segs.forEach((s, i) => { const [v, p] = s.pts[0]; ctx.fillText(String(i + 1), X(v) + 6, Y(p) - 6); });
     u = (u + 0.0025) % 1; const k = Math.floor(u * path.length), [pv, pp] = path[k];
     ctx.fillStyle = COL.ink; ctx.beginPath(); ctx.arc(X(pv), Y(pp), 6, 0, Math.PI * 2); ctx.fill();
+    const seg = segs[Math.min(segs.length - 1, Math.floor(k / 41))], Ts = path.map(([V, p]) => p * V / R);
+    draw3D(pv, pp * pv / R, seg.Q, Math.max(...path.map(q => q[0])), Math.min(...Ts), Math.max(...Ts));
     ctx.fillStyle = COL.muted; ctx.font = "11px " + mono(); ctx.textAlign = "right";
     ctx.fillText("қызыл – газ жылу алады, көк – жылу береді; боялған аудан – цикл жұмысы", W - 20, Tp + 4);
   }
   $("cyType").addEventListener("change", e => { type = e.target.value; $("cyRect").hidden = type !== "rect"; $("cyCarnot").hidden = type !== "carnot"; build(); });
   ["cyV1", "cyV2", "cyP1", "cyP2", "cyT1", "cyT2", "cyK"].forEach(id => $(id).addEventListener("input", build));
   build();
-  return { frame: draw };
+  return { frame: draw, dispose() { v3.dispose(); } };
 }
 
 /* =================== 8. ЖЫЛУЛЫҚ СӘУЛЕЛЕНУ =================== */
 export const TPL_rad = {
   stage: `<div class="stage">
-    <div class="screen"><span class="tag">Абсолют қара дененің сәулелену спектрі</span><canvas id="rdGraph" width="640" height="380"></canvas></div>
+    <div class="screen"><span class="tag">Қыздырылған шар · 3D</span><canvas id="rdBox" width="640" height="260"></canvas></div>
+    <div class="screen"><span class="tag">Абсолют қара дененің сәулелену спектрі</span><canvas id="rdGraph" width="640" height="340"></canvas></div>
     <div class="legend"><span><i style="background:var(--hot)"></i>таңдалған температура</span><span><i style="background:var(--muted)"></i>салыстыру: Күн, 5800 К</span></div>
   </div>`,
   panel: `<div class="panel">
@@ -323,6 +372,18 @@ export const TPL_rad = {
 };
 export function mountRadiation() {
   const gr = prep($("rdGraph"));
+  const v3 = new View3D($("rdBox"), { box: [300, 120, 120], cam: [0.15, 0.25, 1.0] });
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 32), new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.6, metalness: 0.2 }));
+  ball.position.set(150, 60, 60); v3.root.add(ball);
+  const gc = document.createElement("canvas"); gc.width = gc.height = 128; const gx = gc.getContext("2d");
+  const grd = gx.createRadialGradient(64, 64, 0, 64, 64, 64); grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.35, "rgba(255,255,255,0.45)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+  gx.fillStyle = grd; gx.fillRect(0, 0, 128, 128);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(gc), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  glow.position.copy(ball.position); v3.root.add(glow);
+  /* инфрақызыл сәуле: шардан тарайтын толқын сақиналары (көзге көрінбейтін сәулені шартты түрде көрсету) */
+  const rings = Array.from({ length: 4 }, (_, i) => { const m = new THREE.Mesh(new THREE.RingGeometry(1, 1.06, 64), new THREE.MeshBasicMaterial({ color: 0xff5533, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+    m.position.copy(ball.position); v3.root.add(m); m.userData.ph = i / 4; return m; });
+  let ph = 0;
   const h = 6.626e-34, c = 2.998e8, k = 1.381e-23, sigma = 5.67e-8, b = 2898;
   let T = 310;
   const M = (lum, TT) => { const l = lum * 1e-6; return 2 * Math.PI * h * c * c / Math.pow(l, 5) / (Math.exp(h * c / (l * k * TT)) - 1) * 1e-6; }; // Вт/(м²·мкм)
@@ -337,7 +398,18 @@ export function mountRadiation() {
     const dim = Math.min(1, Math.max(0.15, (TT - 800) / 900));
     return `rgb(${cl(r * dim)},${cl(g * dim)},${cl(bl * dim)})`;
   }
+  function draw3D() {
+    const c = bbColor(T);
+    if (c) { const cc = new THREE.Color().setStyle(c); ball.material.color.copy(cc); ball.material.emissive.copy(cc); ball.material.emissiveIntensity = 1;
+      glow.visible = true; glow.material.color.copy(cc); const s = 150 + 120 * Math.min(1, (T - 800) / 5000); glow.scale.set(s * 1.6, s * 1.6, 1); }
+    else { ball.material.color.setHex(0x555555); ball.material.emissive.setHex(0x000000); glow.visible = false; }
+    ph = (ph + 0.004 + 0.012 * Math.min(1, T / 3000)) % 1;
+    const amp = Math.min(1, Math.pow(T / 1500, 2) + 0.15);
+    rings.forEach(m => { const f = (m.userData.ph + ph) % 1, R = 55 + f * 90; m.scale.set(R, R, 1); m.material.opacity = (1 - f) * 0.55 * amp; m.quaternion.copy(v3.camera.quaternion); });
+    v3.render();
+  }
   function draw() {
+    draw3D();
     const { ctx, W, H } = gr; ctx.fillStyle = COL["sim-bg"]; ctx.fillRect(0, 0, W, H);
     const L = 60, Tp = 24, Wd = W - L - 20, Ht = H - Tp - 34;
     const lmax = Math.min(30, Math.max(3, 4 * b / T)), norm = $("rdNorm").checked;
@@ -367,5 +439,5 @@ export function mountRadiation() {
   $("rdT").addEventListener("input", e => { T = +e.target.value; upd(); });
   document.querySelectorAll("[data-t]").forEach(bt => bt.addEventListener("click", () => { T = +bt.dataset.t; $("rdT").value = T; upd(); }));
   upd();
-  return { frame: draw };
+  return { frame: draw, dispose() { v3.dispose(); } };
 }
