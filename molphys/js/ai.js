@@ -1,3 +1,5 @@
+import { getLang } from "./i18n.js";
+const LANGNOTE = () => ({ ru: "\n\nОтвечай на русском языке.", en: "\n\nAnswer in English." })[getLang()] || "";
 /* ЖИ-көмекші: Firebase AI Logic (Gemini Developer API). Кілт сайт кодында сақталмайды. */
 import { AI_MODEL, FIREBASE_VERSION } from "./config.js";
 import { getFB, isDemo, logAI } from "./store.js";
@@ -24,7 +26,7 @@ export class Tutor {
       const ai = M.getAI(f.app, { backend: new M.GoogleAIBackend() });
       const gm = M.getGenerativeModel(ai, {
         model: AI_MODEL,
-        systemInstruction: SYSTEM + `\n\nСабақ тақырыбы: ${this.model.topic}. Оқушы «${this.model.title}» интерактивті моделімен жұмыс істеп отыр.`
+        systemInstruction: SYSTEM + LANGNOTE() + `\n\nСабақ тақырыбы: ${this.model.topic}. Оқушы «${this.model.title}» интерактивті моделімен жұмыс істеп отыр.`
       });
       this.chat = gm.startChat();
     }

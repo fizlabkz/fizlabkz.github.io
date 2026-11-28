@@ -3,15 +3,33 @@ import { MODELS, MISCONCEPTIONS, TIERS, tierOf, testFor, modelsFor, CURRICULUM, 
 import * as S from "./store.js";
 import * as ST from "./stats.js";
 import { Tutor } from "./ai.js";
+import { L, getLang, setLang, LANGS, locale, translateTree, startObserver } from "./i18n.js";
+import { problemFor } from "./problems.js";
+import { LITERACY, literacyFor } from "./literacy.js";
 
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const n1 = (x, d = 1) => Number.isFinite(x) ? x.toLocaleString("kk-KZ", { minimumFractionDigits: d, maximumFractionDigits: d }) : "–";
+const n1 = (x, d = 1) => Number.isFinite(x) ? x.toLocaleString(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }) : "–";
 const pfmt = p => !Number.isFinite(p) ? "–" : p < 0.001 ? "< 0,001" : n1(p, 3);
 const GROUP = { exp: "Эксперименттік", ctrl: "Бақылау" };
 let sim = null;
 
-function render(html) { if (sim && sim.dispose) { try { sim.dispose(); } catch (e) { console.warn(e); } } sim = null; app.innerHTML = html; window.scrollTo(0, 0); }
+function render(html) { if (sim && sim.dispose) { try { sim.dispose(); } catch (e) { console.warn(e); } } sim = null; app.innerHTML = html; translateTree(app); window.scrollTo(0, 0); }
+/* тіл ауыстырғыш */
+(() => {
+  const box = document.getElementById("langs"); if (!box) return;
+  box.innerHTML = LANGS.map(([k, n]) => `<button type="button" data-lang="${k}" aria-pressed="${k === getLang()}">${n}</button>`).join("");
+  box.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === getLang()) return; setLang(b.dataset.lang); location.reload(); });
+  translateTree(document.body); startObserver();
+})();
+/* есептің қадамдарын бірте-бірте ашу */
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-next]"); if (!b) return;
+  const box = b.closest(".prob"), hid = box.querySelector(".steps li[hidden], .pans[hidden]");
+  if (hid) hid.hidden = false;
+  if (!box.querySelector(".steps li[hidden], .pans[hidden]")) b.hidden = true;
+  else if (!box.querySelector(".steps li[hidden]")) b.textContent = L(["Жауабын көрсету", "Показать ответ", "Show answer"]);
+});
 function loop() { if (sim) sim.frame(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 
@@ -29,6 +47,7 @@ async function route() {
       case "student": return viewStudent();
       case "test": return viewTest(parts[1]);
       case "teacher": return viewTeacher(parts[1] || "classes");
+      case "fl": return viewLiteracy(parts[1]);
       default: return viewHome();
     }
   } catch (e) { console.error(e); render(`<div class="panel"><h2>Қате шықты</h2><p>${esc(e.message)}</p></div>`); }
@@ -71,6 +90,61 @@ function viewModels() {
     <div class="cards">${Object.entries(MODELS).map(([k, m]) => modelCard(k, m)).join("")}</div></section>`);
 }
 
+/* ---------------- есептер және функционалдық сауаттылық ---------------- */
+function probHTML(p) {
+  if (!p) return "";
+  return `<details class="prob" data-noi18n><summary>${esc(L(["Есеп және оның шешімі", "Задача и её решение", "Problem and solution"]))}</summary>
+    <p class="pq">${esc(L(p.q))}</p>
+    <ol class="steps">${p.s.map(x => `<li hidden>${esc(L(x))}</li>`).join("")}</ol>
+    <p class="pans" hidden><b>${esc(L(["Жауабы:", "Ответ:", "Answer:"]))}</b> ${esc(L(p.a))}</p>
+    <button type="button" class="btn small" data-next>${esc(L(["Келесі қадам ▸", "Следующий шаг ▸", "Next step ▸"]))}</button>
+  </details>`;
+}
+function flCard(x) {
+  return `<a class="mcard" href="#/fl/${x.id}"><span class="label">${x.grades.join(", ")} ${esc(L(["сынып", "класс", "grade"]))} · ${x.tasks.length} ${esc(L(["тапсырма", "заданий", "tasks"]))}</span><strong>${esc(L(x.title))}</strong>
+    <span class="muted small">${esc(L(x.text).split("\n")[0].slice(0, 150))}…</span></a>`;
+}
+function flSection(g) {
+  const xs = literacyFor(g); if (!xs.length) return "";
+  return `<section class="panel" data-noi18n><h2>${esc(L(["Функционалдық сауаттылық", "Функциональная грамотность", "Functional literacy"]))}</h2>
+    <p class="muted small">${esc(L(["Өмірлік жағдаятқа негізделген мәтін және оған берілген тапсырмалар (PISA үлгісінде).", "Текст о жизненной ситуации и задания к нему (в формате PISA).", "A text about a real-life situation with tasks (PISA style)."]))}</p>
+    <div class="cards">${xs.map(flCard).join("")}</div></section>`;
+}
+function viewLiteracy(id) {
+  const x = LITERACY.find(t => t.id === id);
+  const T = s => esc(L(s));
+  if (!x) {
+    render(`<section class="panel" data-noi18n><h2>${T(["Функционалдық сауаттылық", "Функциональная грамотность", "Functional literacy"])}</h2>
+      <p class="muted">${T(["Әр мәтін өмірдегі нақты жағдаятты сипаттайды. Мәтінді оқып, кестені талдап, тапсырмаларды орындаңыз. Бір жауапты тапсырмалар бірден тексеріледі, ашық тапсырмаларға үлгі жауап берілген.", "Каждый текст описывает реальную жизненную ситуацию. Прочитайте текст, проанализируйте таблицу и выполните задания. Задания с выбором ответа проверяются сразу, к открытым дан образец ответа.", "Each text describes a real-life situation. Read the text, study the table and do the tasks. Multiple-choice tasks are checked at once; open tasks have a model answer."])}</p>
+      <div class="cards">${LITERACY.map(flCard).join("")}</div></section>`);
+    return;
+  }
+  const cell = c => esc(Array.isArray(c) ? L(c) : c);
+  render(`<div data-noi18n>
+    <p class="crumbs"><a href="#/fl">${T(["Функционалдық сауаттылық", "Функциональная грамотность", "Functional literacy"])}</a> / ${T(x.title)}</p>
+    <section class="panel fltext"><span class="label">${x.grades.join(", ")} ${T(["сынып", "класс", "grade"])}</span><h2>${T(x.title)}</h2>
+      ${L(x.text).split("\n\n").map(p => `<p>${esc(p)}</p>`).join("")}
+      ${x.table ? `<div class="tablewrap"><table><thead><tr>${x.table.head.map(h => `<th>${cell(h)}</th>`).join("")}</tr></thead><tbody>${x.table.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
+      ${x.models?.length ? `<p class="small">${T(["Модельмен тексеру:", "Проверить на модели:", "Check with the model:"])} ${x.models.map(k => `<a class="pill" href="#/lab/${k}">${esc(L(MODELS[k].title))}</a>`).join(" ")}</p>` : ""}
+    </section>
+    <section class="panel"><h2>${T(["Тапсырмалар", "Задания", "Tasks"])}</h2>
+      <ol class="fltasks">${x.tasks.map((t, i) => `<li class="fltask" data-i="${i}"><p class="pq">${T(t.q)}</p>
+        ${t.type === "mc" ? `<div class="flopts">${t.opts.map((o, j) => `<label class="opt"><input type="radio" name="fl${i}" value="${j}"> ${cell(o)}</label>`).join("")}</div>
+          <button type="button" class="btn small" data-check="${i}">${T(["Тексеру", "Проверить", "Check"])}</button><p class="flres" hidden></p>`
+        : `<textarea rows="3" aria-label="${T(["Жауабыңыз", "Ваш ответ", "Your answer"])}" placeholder="${T(["Жауабыңызды жазыңыз…", "Напишите ответ…", "Write your answer…"])}"></textarea>
+          <details class="model"><summary>${T(["Үлгі жауапты көрсету", "Показать образец ответа", "Show model answer"])}</summary><p>${T(t.model)}</p></details>`}
+      </li>`).join("")}</ol>
+    </section></div>`);
+  app.querySelectorAll("[data-check]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.check, t = x.tasks[i], li = b.closest("li"), ch = li.querySelector("input:checked"), out = li.querySelector(".flres");
+    out.hidden = false;
+    if (!ch) { out.textContent = L(["Алдымен жауапты таңдаңыз.", "Сначала выберите ответ.", "Choose an answer first."]); out.className = "flres"; return; }
+    const ok = +ch.value === t.ok;
+    out.className = "flres " + (ok ? "ok" : "bad");
+    out.textContent = (ok ? L(["Дұрыс. ", "Верно. ", "Correct. "]) : L(["Қате. Дұрыс жауап: ", "Неверно. Правильный ответ: ", "Not quite. Correct answer: "]) + L(t.opts[t.ok]) + ". ") + L(t.why);
+  }));
+}
+
 /* ---------------- сынып бөлімі ---------------- */
 function viewGrade(g) {
   g = GRADES.includes(+g) ? +g : 7;
@@ -85,8 +159,9 @@ function viewGrade(g) {
   </section>
   ${cur.note ? `<p class="note">${esc(cur.note)}</p>` : ""}
   ${cur.chapters.length ? `<section class="panel"><h2>Тараулар мен тақырыптар</h2>
-    ${cur.chapters.map(ch => `<div class="chap"><h3>${esc(ch.ch)}</h3><ul class="topics">${ch.items.map(([t, mk]) => `<li><span>${esc(t)}</span><span class="tlinks">${mk.map(k => `<a class="pill" href="#/lab/${k}/${g}">${esc(MODELS[k].title)}</a>`).join("")}</span></li>`).join("")}</ul></div>`).join("")}
+    ${cur.chapters.map(ch => `<div class="chap"><h3>${esc(ch.ch)}</h3><ul class="topics">${ch.items.map(([t, mk]) => `<li><div class="trow"><span>${esc(t)}</span><span class="tlinks">${mk.map(k => `<a class="pill" href="#/lab/${k}/${g}">${esc(MODELS[k].title)}</a>`).join("")}</span></div>${probHTML(problemFor(g, t))}</li>`).join("")}</ul></div>`).join("")}
   </section>` : ""}
+  ${flSection(g)}
   <section class="panel"><h2>${g}-сыныпқа арналған модельдер</h2>
     <div class="cards">${ms.map(([k, m]) => modelCard(k, m, g)).join("")}</div></section>
   <section class="panel">

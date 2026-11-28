@@ -1,5 +1,6 @@
 /* Модельдер: жалпы көмекші функциялар */
 import { View3D, THREE, heatColor } from "./view3d.js";
+import { locale } from "./i18n.js";
 /* ---------- жалпы көмекші функциялар ---------- */
 const $ = id => document.getElementById(id);
 let COL = {};
@@ -20,7 +21,7 @@ function prep(cv){
   const ctx = cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
   return {ctx, W, H};
 }
-const fmt = (x,d=0) => x.toLocaleString("kk-KZ",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt = (x,d=0) => x.toLocaleString(locale(),{minimumFractionDigits:d,maximumFractionDigits:d});
 function gauss(){ let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
 const R = 8.314;
 
