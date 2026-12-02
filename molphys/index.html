@@ -3,26 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Молекулалық физика зертханасы</title>
-<meta name="description" content="Молекулалық физикаға арналған қазақ тіліндегі цифрлық платформа: интерактивті модельдер, жұмыс парақтары, диагностикалық тест, ЖИ-көмекші және мұғалімге арналған талдау.">
+<title>Молекулалар әлемі</title>
+<meta name="theme-color" content="#0b1422">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Молекулалар әлемі: 3D модельдер, Менделеев кестесі, атом мен молекула құрастыратын ойындар, AR/VR, ғалымдар тарихы және Молекулалық физикаға арналған қазақ тіліндегі цифрлық платформа: интерактивті модельдер, жұмыс парақтары, диагностикалық тест, ЖИ-көмекші және мұғалімге арналған талдау.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <script type="importmap">{"imports":{"three":"./js/vendor/three.module.min.js"}}</script>
-<link rel="stylesheet" href="css/base.css?v=4">
-<link rel="stylesheet" href="css/app.css?v=4">
+<link rel="stylesheet" href="css/base.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=5">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#/">Молекулалық физика <span>зертханасы</span></a>
-    <nav aria-label="Негізгі мәзір">
+    <a class="brand" href="#/" data-noi18n><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="4" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="20" cy="20" rx="17" ry="6.5"/><ellipse cx="20" cy="20" rx="17" ry="6.5" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="17" ry="6.5" transform="rotate(120 20 20)"/></g></svg><span class="bt">Молекулалар <span>әлемі</span></span></a>
+    <button type="button" class="menubtn" id="menuBtn" aria-expanded="false" aria-controls="mainNav" aria-label="Мәзір"><i></i><i></i><i></i></button>
+    <nav aria-label="Негізгі мәзір" id="mainNav">
       <a href="#/" data-r="home">Басты бет</a>
-      <a href="#/g/7" data-r="g7">7-сынып</a>
-      <a href="#/g/8" data-r="g8">8-сынып</a>
-      <a href="#/g/9" data-r="g9">9-сынып</a>
-      <a href="#/g/10" data-r="g10">10-сынып</a>
-      <a href="#/g/11" data-r="g11">11-сынып</a>
+      <span class="ngr"><span class="nlab">Сынып</span><a href="#/g/7" data-r="g7">7</a><a href="#/g/8" data-r="g8">8</a><a href="#/g/9" data-r="g9">9</a><a href="#/g/10" data-r="g10">10</a><a href="#/g/11" data-r="g11">11</a></span>
+      <a href="#/table" data-r="table">Менделеев кестесі</a>
+      <a href="#/games" data-r="games">Ойындар</a>
+      <a href="#/xr" data-r="xr">AR / VR</a>
+      <a href="#/world" data-r="world">Ғылым әлемі</a>
       <a href="#/zj" data-r="zj">Зертханалық жұмыстар</a>
       <a href="#/fl" data-r="fl">Сауаттылық</a>
       <a href="#/student" data-r="student">Оқушы</a>
@@ -37,6 +44,14 @@
     Модельдер оңайлатылған, бірақ үш өлшемді (three.js): бөлшектер үш өлшемді кеңістікте қозғалады, көріністі тышқанмен айналдыруға болады. Диффузия коэффициенті Стокс–Эйнштейн теңдеуі бойынша, жылуөткізгіштік материалдардың нақты қасиеттерімен, агрегаттық күйлер Леннард-Джонс потенциалымен есептеледі.
   </footer>
 </div>
-<script type="module" src="js/app.js?v=4"></script>
+<nav class="tabbar" aria-label="Жылдам мәзір">
+  <a href="#/" data-r="home"><span aria-hidden="true">🏠</span>Басты бет</a>
+  <a href="#/table" data-r="table"><span aria-hidden="true">⚛</span>Кесте</a>
+  <a href="#/games" data-r="games"><span aria-hidden="true">🎮</span>Ойындар</a>
+  <a href="#/xr" data-r="xr"><span aria-hidden="true">🥽</span>AR / VR</a>
+  <a href="#/world" data-r="world"><span aria-hidden="true">🔭</span>Ғылым</a>
+</nav>
+<script type="module" src="js/app.js?v=5"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

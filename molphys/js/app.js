@@ -7,6 +7,7 @@ import { L, getLang, setLang, LANGS, locale, translateTree, startObserver } from
 import { problemFor } from "./problems.js";
 import { LITERACY, literacyFor } from "./literacy.js";
 import { WORKS, worksSection, worksListHTML, workHTML, mountWork } from "./zj.js";
+import { PAGES, heroHTML, factHTML, mountHero } from "./world-views.js";
 
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -31,6 +32,10 @@ document.addEventListener("click", e => {
   if (!box.querySelector(".steps li[hidden], .pans[hidden]")) b.hidden = true;
   else if (!box.querySelector(".steps li[hidden]")) b.textContent = L(["Жауабын көрсету", "Показать ответ", "Show answer"]);
 });
+/* логотип мәтіні */
+{ const bt = document.querySelector(".brand .bt"); if (bt) bt.innerHTML = `${L(["Молекулалар", "Мир", "The world"])} <span>${L(["әлемі", "молекул", "of molecules"])}</span>`; }
+/* мобильді мәзір */
+document.getElementById("menuBtn")?.addEventListener("click", e => { const h = document.querySelector("header.top"), o = h.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); });
 function loop() { if (sim) sim.frame(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 
@@ -38,7 +43,8 @@ requestAnimationFrame(loop);
 async function route() {
   const parts = (location.hash.replace(/^#\/?/, "") || "home").split("/");
   const navKey = parts[0] === "g" ? "g" + parts[1] : parts[0] === "lab" && parts[2] ? "g" + parts[2] : parts[0];
-  document.querySelectorAll("header nav a").forEach(a => a.setAttribute("aria-current", a.dataset.r === navKey ? "page" : "false"));
+  document.querySelector("header.top")?.classList.remove("open"); document.getElementById("menuBtn")?.setAttribute("aria-expanded", "false");
+  document.querySelectorAll("header nav a, nav.tabbar a").forEach(a => a.setAttribute("aria-current", a.dataset.r === navKey ? "page" : "false"));
   try {
     switch (parts[0]) {
       case "models": return viewModels();
@@ -50,6 +56,7 @@ async function route() {
       case "teacher": return viewTeacher(parts[1] || "classes");
       case "fl": return viewLiteracy(parts[1]);
       case "zj": return viewWork(parts[1]);
+      case "world": case "table": case "games": case "xr": { const pg = PAGES[parts[0]]; render(pg.html(parts)); sim = pg.mount(parts) || null; return; }
       default: return viewHome();
     }
   } catch (e) { console.error(e); render(`<div class="panel"><h2>Қате шықты</h2><p>${esc(e.message)}</p></div>`); }
@@ -61,10 +68,10 @@ const GRADES = [7, 8, 9, 10, 11];
 const curOf = g => CURRICULUM.find(c => c.grade === +g);
 const topicCount = g => (curOf(g)?.chapters || []).reduce((n, ch) => n + ch.items.length, 0);
 function viewHome() {
-  render(`
+  render(`${heroHTML()}
   <section class="hero">
     <p class="eyebrow">7–11-сыныптар · Жылу физикасы және молекулалық физика</p>
-    <h1>Молекулалық физиканы <span>көзбен көріп</span> үйрену</h1>
+    <h2 class="h1">Молекулалық физиканы <span>көзбен көріп</span> үйрену</h2>
     <p class="lede">Әр сыныптың өз бөлімі бар: оқулықтағы тақырыптар, сол тақырыптарға арналған интерактивті модельдер, жұмыс парақтары және диагностикалық тест. Барлығы қазақ тілінде.</p>
     <div class="btns"><a class="btn primary" href="#/student">Оқушы ретінде кіру</a><a class="btn" href="#/teacher">Мұғалім кабинеті</a></div>
   </section>
@@ -73,7 +80,8 @@ function viewHome() {
     <div class="panel"><span class="label">1-қадам</span><h2>Бастапқы тест</h2><p>Әр сыныптың өз тесті бар. Әр сұрақ үш бөліктен тұрады: жауап, негіздеме, сенімділік. Тест оқушының қай қате түсінігі бар екенін анықтайды.</p></div>
     <div class="panel"><span class="label">2-қадам</span><h2>Виртуалды зертхана</h2><p>Модельдер оқулық параграфтарына байланған. Әр модельде жұмыс парағы мен ЖИ-көмекші бар.</p></div>
     <div class="panel"><span class="label">3-қадам</span><h2>Қорытынды тест және талдау</h2><p>Мұғалім кабинеті Хейк бойынша нормаланған өсімді, Коэн d әсер мөлшерін, t-критерийді және қате түсініктердің өзгерісін есептейді.</p></div>
-  </section>`);
+  </section>${factHTML()}`);
+  sim = mountHero();
 }
 function gradeTile(g) {
   const ms = modelsFor(g), tc = topicCount(g);
