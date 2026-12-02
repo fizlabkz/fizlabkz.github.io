@@ -6,6 +6,7 @@ import { Tutor } from "./ai.js";
 import { L, getLang, setLang, LANGS, locale, translateTree, startObserver } from "./i18n.js";
 import { problemFor } from "./problems.js";
 import { LITERACY, literacyFor } from "./literacy.js";
+import { WORKS, worksSection, worksListHTML, workHTML, mountWork } from "./zj.js";
 
 const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -48,6 +49,7 @@ async function route() {
       case "test": return viewTest(parts[1]);
       case "teacher": return viewTeacher(parts[1] || "classes");
       case "fl": return viewLiteracy(parts[1]);
+      case "zj": return viewWork(parts[1]);
       default: return viewHome();
     }
   } catch (e) { console.error(e); render(`<div class="panel"><h2>Қате шықты</h2><p>${esc(e.message)}</p></div>`); }
@@ -161,6 +163,7 @@ function viewGrade(g) {
   ${cur.chapters.length ? `<section class="panel"><h2>Тараулар мен тақырыптар</h2>
     ${cur.chapters.map(ch => `<div class="chap"><h3>${esc(ch.ch)}</h3><ul class="topics">${ch.items.map(([t, mk]) => `<li><div class="trow"><span>${esc(t)}</span><span class="tlinks">${mk.map(k => `<a class="pill" href="#/lab/${k}/${g}">${esc(MODELS[k].title)}</a>`).join("")}</span></div>${probHTML(problemFor(g, t))}</li>`).join("")}</ul></div>`).join("")}
   </section>` : ""}
+  ${worksSection(g)}
   ${flSection(g)}
   <section class="panel"><h2>${g}-сыныпқа арналған модельдер</h2>
     <div class="cards">${ms.map(([k, m]) => modelCard(k, m, g)).join("")}</div></section>
@@ -169,6 +172,14 @@ function viewGrade(g) {
     <p class="muted small">Бастапқы және қорытынды тестте бірдей сұрақтар беріледі. Әр жалған нұсқа белгілі бір қате түсінікке сәйкес келеді. Мұғалім кабинетінде сыныпты «${g}» деп ашқанда оқушыларға осы тест пен осы модельдер ашылады.</p>
     <ol class="tlist">${test.map(q => `<li><strong>${esc(q.text)}</strong> <span class="muted small">(${esc(q.topic)}${[...new Set(q.opts.map(o => o[1]).filter(t => MISCONCEPTIONS[t]))].length ? "; қате түсініктер: " + [...new Set(q.opts.map(o => o[1]).filter(t => MISCONCEPTIONS[t]))].join(", ") : ""})</span></li>`).join("")}</ol>
   </section>`);
+}
+
+/* ---------------- оқулықтағы зертханалық жұмыстар ---------------- */
+function viewWork(id) {
+  const w = WORKS.find(x => x.id === id);
+  if (!w) { render(worksListHTML()); return; }
+  render(workHTML(w));
+  sim = mountWork(w);
 }
 
 /* ---------------- зертхана ---------------- */

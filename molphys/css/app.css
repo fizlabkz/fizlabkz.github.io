@@ -124,3 +124,23 @@ ol.fltasks{display:grid;gap:18px;padding-left:22px}
 .flres.ok{border-color:#2e9e5b;background:color-mix(in srgb,#2e9e5b 12%,transparent)}
 .flres.bad{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 10%,transparent)}
 details.model{margin-top:6px} details.model summary{cursor:pointer;font-size:13px;color:var(--accent);font-weight:600}
+/* ---- зертханалық жұмыстар ---- */
+.zjhead{gap:8px}
+.zjhead .zjt{font-size:clamp(18px,2.4vw,22px)}
+ol.zjsteps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+ol.zjsteps li{color:var(--muted);padding:2px 0}
+ol.zjsteps li.done{color:var(--ink)}
+ol.zjsteps li.done::marker{content:"✓  ";color:var(--accent)}
+ol.zjsteps li.cur{color:var(--ink);background:var(--accent-soft);border-radius:6px;padding:4px 8px;margin-left:-8px;font-weight:500}
+.zjinst{display:block;font-size:14px;padding:10px 14px}
+.zjth p{margin:0 0 8px;font-size:14px}
+.zjf{font-family:var(--f-mono);font-size:14px;background:var(--accent-soft);border-radius:6px;padding:6px 10px;color:var(--ink)}
+.zjcalc p{margin:0 0 6px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.zjcalc .err{color:var(--hot)}
+tr.avg td{font-weight:600;border-top:2px solid var(--line)}
+ol.zjq{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+ol.zjq p{margin:0}
+.zjtasks{margin-bottom:6px}
+.row.between{justify-content:space-between}
+.flexwrap{flex-wrap:wrap;gap:8px}
+@media print{header.top,nav,footer,#zjCtrl,.btns,.hint3d,.zjtasks{display:none!important}.lab{grid-template-columns:1fr}body{background:#fff}}
