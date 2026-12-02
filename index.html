@@ -89,6 +89,71 @@ canvas{display:block;width:100%;background:var(--sheet);border:1px solid var(--g
 .install b{display:block;margin-bottom:2px}
 header{padding-top:max(12px,env(safe-area-inset-top))}
 input[type=range]{width:100%;accent-color:var(--sec);margin-bottom:10px}
+
+/* сыныптар және сабақ экраны */
+.modes{display:flex;background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:3px;margin-bottom:16px}
+.modes button{flex:1;border:0;background:transparent;border-radius:999px;padding:8px 6px;font-weight:600;font-size:.92rem}
+.modes button.on{background:var(--ink);color:#fff}
+.lead2{font-family:"Noto Serif",Georgia,serif;font-size:1.25rem;font-weight:700;margin:2px 0 10px}
+.grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;margin-bottom:18px}
+.gcard{background:var(--sheet);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:12px 8px 10px;text-align:center}
+.gcard b{display:block;font-family:"Noto Serif",Georgia,serif;font-size:2.3rem;line-height:1;color:var(--c)}
+.gcard span{display:block;font-size:.85rem;font-weight:600}
+.gcard small{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;color:#fff;background:var(--green);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.tag.soon{background:var(--grid2);color:var(--ink)}
+.lsn-top{margin-bottom:12px}
+.lsn-top h2{font-family:"Noto Serif",Georgia,serif;font-size:1.4rem;line-height:1.25}
+.lsn-top p{font-size:.85rem;color:var(--muted)}
+.lsn-nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.lsn-nav a{flex:0 0 auto;font-size:.8rem;font-weight:600;color:var(--ink);text-decoration:none;background:var(--sheet);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.step{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;scroll-margin-top:84px}
+.step>h3{display:flex;align-items:center;gap:10px;font-family:"Noto Serif",Georgia,serif;font-size:1.12rem;margin-bottom:8px}
+.step>h3 i{flex:0 0 30px;height:30px;border-radius:50%;background:var(--sec);color:#fff;font-style:normal;font-family:system-ui,sans-serif;font-size:.95rem;display:grid;place-items:center}
+.step p,.step li{font-size:.94rem;margin-top:6px}
+.step ul,.step ol{padding-left:20px}
+.step .def{border-left:4px solid var(--sec);background:var(--paper);border-radius:0 8px 8px 0;padding:8px 12px;font-size:.98rem}
+.fbox{display:grid;gap:8px}
+.fml{background:var(--paper);border-radius:8px;padding:10px 12px}
+.fml .eq{font-family:"Noto Serif",Georgia,serif;font-style:italic;font-size:1.3rem;text-align:center;padding:4px 0}
+.fml .cap{font-size:.82rem;color:var(--muted);text-align:center}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.2}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+.legendf{font-size:.85rem;margin-top:8px}
+.legendf div{padding:2px 0}
+.legendf b{font-family:"Noto Serif",Georgia,serif;font-style:italic;display:inline-block;min-width:34px}
+.ex{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.ex .q{font-weight:600;font-size:.94rem}
+.ex .q em{font-style:normal;color:var(--sec);font-weight:700;margin-right:4px}
+.ex .cols{display:grid;grid-template-columns:minmax(90px,.8fr) 2fr;gap:10px;margin-top:8px;font-size:.9rem}
+.ex .cols>div:first-child{border-right:1.5px solid var(--ink);padding-right:8px}
+.ex .cols small{display:block;font-size:.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ex .ans{margin-top:8px;font-weight:700;color:var(--sec)}
+.prob .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.prob input{width:110px;border:none;border-bottom:2px solid var(--sec);background:var(--paper);font-size:1.1rem;font-weight:600;padding:4px 6px;text-align:right;border-radius:4px 4px 0 0}
+.prob .unit{color:var(--muted);font-size:.9rem}
+.prob .btn{padding:7px 14px;font-size:.88rem}
+.verdict{font-size:.9rem;font-weight:600;margin-top:6px;min-height:1.2em}
+.verdict.ok{color:var(--green)}.verdict.no{color:var(--red)}
+.sol{display:none;margin-top:8px;background:var(--paper);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.sol.on{display:block}
+.calc{border:2px dashed var(--sec);border-radius:10px;padding:10px 12px;margin-top:12px}
+.calc h4{font-size:.95rem;margin-bottom:6px}
+.calc .res{font-weight:700;font-size:1rem;margin-top:6px}
+.how{counter-reset:h;list-style:none;padding-left:0!important}
+.how li{counter-increment:h;position:relative;padding-left:30px;margin-top:8px}
+.how li::before{content:counter(h);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;border:2px solid var(--sec);color:var(--sec);font-weight:700;font-size:.78rem;display:grid;place-items:center}
+.sensor-box{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.own label.f{display:block;font-size:.85rem;font-weight:600;margin-top:10px}
+.own textarea,.own input.t{width:100%;border:1px solid var(--grid2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.92rem;background:var(--paper);margin-top:4px}
+.own textarea{min-height:58px;resize:vertical}
+.own table{width:100%;border-collapse:collapse;margin-top:6px;font-size:.9rem}
+.own th{font-size:.78rem;text-align:left;color:var(--muted);padding:4px}
+.own td{padding:3px 4px}
+.own td input{width:100%;border:none;border-bottom:1.5px solid var(--sec);background:var(--paper);padding:4px 6px;font-size:.95rem}
+.own td:first-child{width:28px;color:var(--muted)}
+.idea{display:inline-block;font-size:.82rem;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 10px;margin:4px 4px 0 0}
+.soon-box{background:var(--paper);border-radius:10px;padding:10px 12px;font-size:.88rem;color:var(--muted);margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -148,7 +213,7 @@ class Scatter{
     g.strokeStyle='#1E2A44';g.lineWidth=1.5;g.beginPath();g.moveTo(m,4);g.lineTo(m,h-m);g.lineTo(w-4,h-m);g.stroke();
     if(!this.pts.length)return;let mx=0,my=0;this.pts.forEach(([x,y])=>{mx=Math.max(mx,x);my=Math.max(my,y);});mx*=1.1;my*=1.1;
     const X=x=>m+x/mx*(w-m-8),Y=y=>h-m-y/my*(h-m-8);const k=this.k;
-    if(k!=null){g.strokeStyle=this.opt.color;g.setLineDash([6,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(mx),Y(k*mx));g.stroke();g.setLineDash([]);}
+    if(k!=null&&!this.opt.nofit){g.strokeStyle=this.opt.color;g.setLineDash([6,4]);g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(mx),Y(k*mx));g.stroke();g.setLineDash([]);}
     g.fillStyle=this.opt.color;this.pts.forEach(([x,y])=>{g.beginPath();g.arc(X(x),Y(y),3.5,0,7);g.fill();});
     g.fillStyle='#1E2A44';g.fillText(mx.toPrecision(3),w-40,h-m+14);g.fillText(my.toPrecision(3),m+4,14);}
 }
@@ -608,36 +673,203 @@ const SECTIONS=[
   {name:'Астрономия элементтері',c:'#1F7F86',items:['polaris']}];
 const WEB_NOTE=IN_APP?'':'«Магнит өрісі», «Атмосфералық қысым» және «Жарықталу (жарық датчигі)» тәжірибелері тек Android қосымшасында бар, өйткені браузер бұл датчиктерді ашпайды.';
 
-/* ---------- navigation ---------- */
-let current=null,raf=0;
-function home(){stopCurrent();document.getElementById('back').style.display='none';
-  document.getElementById('htitle').textContent='Физика зертханасы';document.getElementById('hsub').textContent='FizLabKZ · смартфон датчиктерімен өлшеу';
-  $app.innerHTML='';
+/* ---------- сыныптар бойынша құрылым ---------- */
+/* тәжірибелердің сыныптарға бөлінуі: сабақ нұсқаулықтарымен (sabak/00_Тізім) бірдей */
+const GRADES={
+  7:{c:'#2F6FB5',items:['acc','watch','incline','gps','baro']},
+  8:{c:'#3C8D4A',items:['db','compass','mag','sndtemp','light','camlight','color']},
+  9:{c:'#7B4FA3',items:['acc','centr','watch','incline','lift','freefall','jump','swing','pend','spring','scope','spec','beats','doppler','db']},
+  10:{c:'#C8393B',items:['acc','centr','lift','freefall','jump','pend','spring','spec','compass','mag','baro','sndtemp']},
+  11:{c:'#C98A1B',items:['spec','beats','doppler','compass','mag','light','camlight','color','polaris']}};
+const ANDROID_ONLY=['mag','baro','light'];
+function gradeItems(g){return GRADES[g].items.filter(id=>IN_APP||!ANDROID_ONLY.includes(id));}
+function secOf(id){return SECTIONS.find(s=>s.items.includes(id));}
+const F=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+
+/* ---------- сабақтар: мақсат → анықтама → формула → мысал → есеп → датчик → өз тәжірибең ---------- */
+const LESSONS={};
+LESSONS.acc={
+ 7:{title:'Бірқалыпты және бірқалыпсыз қозғалыс',code:'7.2.1.3',
+  aim:['Қозғалыстың <b>бірқалыпты</b> немесе <b>бірқалыпсыз</b> екенін анықтайсың.','Жылдамдық пен орташа жылдамдықты есептейсің.','Телефонның акселерометрі арқылы жылдамдықтың қай кезде өзгеретінін (үдеудің пайда болуын) графиктен көресің.'],
+  def:['<b>Бірқалыпты қозғалыс</b> — дене кез келген тең уақыт аралықтарында бірдей жол жүретін қозғалыс. Мұндай қозғалыста жылдамдық өзгермейді.','<b>Бірқалыпсыз қозғалыс</b> — дене тең уақыт аралықтарында әртүрлі жол жүретін қозғалыс. Мұнда жылдамдық өзгереді: дене не жылдамдайды, не баяулайды.'],
+  defNote:'Жылдамдықтың қаншалықты тез өзгеретінін көрсететін шаманы <b>үдеу</b> деп атайды. Бірқалыпты қозғалыста үдеу нөлге тең. Үдеуді толық 9-сыныпта өтесің.',
+  formulas:[{eq:'v = '+F('s','t'),cap:'Бірқалыпты қозғалыстың жылдамдығы'},{eq:'v<sub>орт</sub> = '+F('s<sub>жалпы</sub>','t<sub>жалпы</sub>'),cap:'Бірқалыпсыз қозғалыстың орташа жылдамдығы'},{eq:'a = '+F('Δv','t'),cap:'Жылдамдықтың 1 секундтағы өзгерісі (үдеу)'}],
+  legend:[['v','жылдамдық, м/с'],['s','жол, м'],['t','уақыт, с'],['Δv','жылдамдықтың өзгерісі, м/с'],['a','үдеу, м/с²']],
+  examples:[
+   {q:'Оқушы мектепке дейінгі 1200 м жолды 10 минутта жүрді. Оның жылдамдығы қандай?',giv:'s = 1200 м<br>t = 10 мин = 600 с<br>v — ?',sol:'v = s / t = 1200 м / 600 с = 2 м/с',ans:'v = 2 м/с'},
+   {q:'Велосипедші алғашқы 100 м жолды 20 с-та, келесі 100 м-ді 10 с-та жүрді. Қозғалыс қандай? Орташа жылдамдығы қандай?',giv:'s₁ = s₂ = 100 м<br>t₁ = 20 с, t₂ = 10 с<br>v<sub>орт</sub> — ?',sol:'Тең жолдарды әртүрлі уақытта жүрді, демек қозғалыс <b>бірқалыпсыз</b>.<br>v<sub>орт</sub> = (100 + 100) / (20 + 10) = 200 / 30 ≈ 6,7 м/с',ans:'бірқалыпсыз, v<sub>орт</sub> ≈ 6,7 м/с'},
+   {q:'Ойыншық машинаның жылдамдығы 2 с ішінде 0-ден 6 м/с-ке дейін өсті. Жылдамдығы әр секунд сайын қаншаға өсті?',giv:'Δv = 6 м/с<br>t = 2 с<br>a — ?',sol:'a = Δv / t = 6 / 2 = 3 м/с²: жылдамдық әр секунд сайын 3 м/с-ке өседі.',ans:'a = 3 м/с²'}],
+  problems:[
+   {q:'Пойыз 2 сағатта 180 км жол жүрді. Оның жылдамдығы неге тең?',ans:90,unit:'км/сағ',hint:'v = s / t формуласын қолдан. Бірліктер: км және сағат.',sol:'v = 180 км / 2 сағ = 90 км/сағ'},
+   {q:'Бала 60 м-ді 15 с-та, тағы 60 м-ді 25 с-та жүгіріп өтті. Оның орташа жылдамдығын тап.',ans:3,unit:'м/с',hint:'Бүкіл жолды бүкіл уақытқа бөл.',sol:'v<sub>орт</sub> = (60 + 60) / (15 + 25) = 120 / 40 = 3 м/с'},
+   {q:'Скейтбордшы 4 с ішінде жылдамдығын 0-ден 8 м/с-ке дейін арттырды. Оның жылдамдығы әр секунд сайын қаншаға өсті?',ans:2,unit:'м/с²',hint:'Жылдамдықтың өзгерісін уақытқа бөл.',sol:'a = 8 / 4 = 2 м/с²'}],
+  sensorIntro:'Телефонның ішінде <b>акселерометр</b> бар. Ол телефонның жылдамдығы қашан және қаншалықты тез өзгеретінін сезеді. Телефон бір қалыпты қозғалса, «g-сыз» графигі нөлге жақын болады. Жылдамдық өзгерген сәтте графикте шың пайда болады.',
+  how:['Төменде «g-сыз (тек қозғалыс үдеуі)» белгісін қой да, «Бастау» бас.','Телефонды қолыңа ұстап немесе ойыншық машинаға бекітіп, сыныпта <b>бірқалыпты</b> баяу жүр. Графикке қара: сызықтар нөлге жақын.','Енді кенет жүріп кет, тоқта, қайта жүр. Жылдамдық өзгерген сәттерде графикте шыңдар шығады: бұл <b>бірқалыпсыз</b> қозғалыс.','Жұмыс парағына қай кезде қозғалыс бірқалыпты, қай кезде бірқалыпсыз болғанын жаз.'],
+  own:{q:'Қай қозғалыс бірқалыпты? Жаяу жүру, жүгіру, велосипед, лифт…',x:'Қозғалыс түрі (нөмірі)',y:'|a| максимум, м/с²',ideas:['Жаяу жүру мен жүгіруді салыстыр','Лифттің жүруі мен тоқтауы','Ойыншық машинаның жылдамдауы','Велосипедпен бір қалыпты жүру']}},
+ 9:{title:'Үдеу. Түзу сызықты теңүдемелі қозғалыс',code:'9.2.1.7',
+  aim:['Үдеудің не екенін және ол нені сипаттайтынын түсінесің.','Үдеуді <i>a = (v − v₀) / t</i> формуласымен есептейсің, бірлігі м/с² екенін білесің.','Смартфонның акселерометрі арқылы қозғалған дененің <b>үдеуін тәжірибе жүзінде анықтайсың</b> (№1 зертханалық жұмыс: «Теңүдемелі қозғалыс кезіндегі дененің үдеуін анықтау»).','Өлшенген үдеуді формуламен есептелген мәнмен салыстырып, өлшеу қателігін бағалайсың.'],
+  def:['<b>Үдеу</b> — дене жылдамдығының өзгеру шапшаңдығын сипаттайтын векторлық физикалық шама. Ол жылдамдық өзгерісінің осы өзгеріс болған уақыт аралығына қатынасына тең.','<b>Теңүдемелі қозғалыс</b> — дененің жылдамдығы кез келген тең уақыт аралықтарында бірдей шамаға өзгеретін қозғалыс.'],
+  defNote:'ХБЖ-дағы бірлігі — <b>м/с²</b>. Үдеу 1 м/с² болса, дененің жылдамдығы әр секунд сайын 1 м/с-ке өзгереді. Жылдамдық артса, үдеу қозғалыс бағытымен бағыттас (үдемелі қозғалыс). Жылдамдық кемісе, үдеу қозғалысқа қарсы бағытталады (кемімелі қозғалыс, <i>a</i> &lt; 0).',
+  formulas:[{eq:'a = '+F('v − v₀','t'),cap:'Үдеудің анықтамасы'},{eq:'v = v₀ + a·t',cap:'Теңүдемелі қозғалыстағы жылдамдық'},{eq:'s = v₀·t + '+F('a·t²','2'),cap:'Теңүдемелі қозғалыстағы орын ауыстыру'},{eq:'a = '+F('2s','t²'),cap:'Тыныштықтан (v₀ = 0) басталған қозғалыс үшін'}],
+  legend:[['a','үдеу, м/с²'],['v₀','бастапқы жылдамдық, м/с'],['v','соңғы жылдамдық, м/с'],['t','уақыт, с'],['s','орын ауыстыру (жол), м']],
+  examples:[
+   {q:'Автобус аялдамадан қозғалып, 10 с ішінде жылдамдығын 15 м/с-ке жеткізді. Автобустың үдеуі қандай?',giv:'v₀ = 0<br>v = 15 м/с<br>t = 10 с<br>a — ?',sol:'a = (v − v₀) / t = (15 − 0) / 10 = 1,5 м/с²',ans:'a = 1,5 м/с²'},
+   {q:'Велосипедші 8 м/с жылдамдықпен келе жатып тежей бастады да, 4 с-тан соң тоқтады. Үдеуі қандай?',giv:'v₀ = 8 м/с<br>v = 0<br>t = 4 с<br>a — ?',sol:'a = (0 − 8) / 4 = −2 м/с².<br>Минус таңбасы үдеудің қозғалысқа қарсы бағытталғанын көрсетеді: қозғалыс <b>кемімелі</b>.',ans:'a = −2 м/с²'},
+   {q:'Үстелдегі телефон тыныштықтан итеріліп, 0,8 с ішінде 0,48 м жол жүрді. Үдеуі қандай?',giv:'v₀ = 0<br>s = 0,48 м<br>t = 0,8 с<br>a — ?',sol:'s = a·t² / 2 болғандықтан a = 2s / t².<br>a = 2 · 0,48 / 0,8² = 0,96 / 0,64 = 1,5 м/с²',ans:'a = 1,5 м/с²'}],
+  problems:[
+   {q:'Шана төбеден тыныштықтан сырғанап, 5 с ішінде 4 м/с жылдамдыққа жетті. Шананың үдеуін тап.',ans:0.8,unit:'м/с²',hint:'v₀ = 0. a = (v − v₀) / t.',sol:'a = (4 − 0) / 5 = 0,8 м/с²'},
+   {q:'Автомобиль 20 м/с жылдамдықпен келе жатып, 2 м/с² үдеумен тежелді. Ол қанша уақытта тоқтайды?',ans:10,unit:'с',hint:'v = v₀ + a·t, мұнда v = 0, a = −2 м/с².',sol:'0 = 20 − 2·t  ⇒  t = 20 / 2 = 10 с'},
+   {q:'Дене тыныштықтан 0,5 м/с² үдеумен қозғалды. Ол 4 с ішінде қандай жол жүреді?',ans:4,unit:'м',hint:'s = v₀·t + a·t² / 2, v₀ = 0.',sol:'s = 0,5 · 4² / 2 = 0,5 · 16 / 2 = 4 м'}],
+  sensorIntro:'Акселерометрдің ішінде серіппеге бекітілген өте кішкентай жүк бар. Телефон үдеумен қозғалғанда жүк инерциясы бойынша сәл артта қалады, серіппе деформацияланады, ал датчик осы деформациядан үдеуді есептейді. Телефон тыныш жатқанда да ол ≈ 9,8 м/с² көрсетеді: бұл ауырлық күшінің (тіректің) әсері. Сондықтан қозғалыс үдеуін өлшеу үшін «g-сыз» режимін қосамыз.',
+  how:['Телефонды кітаптың немесе дәптердің үстіне экранын жоғары қаратып жатқыз. Төменде «g-сыз (тек қозғалыс үдеуі)» белгісін қой да, «Бастау» бас.','Кітапты үстелдің бетімен телефонның <b>ұзын жағы бойымен</b> (y осі) біркелкі жылдамдата тарт. Қозғалыс 1–2 с созылсын.','Графиктегі жасыл сызыққа (a<sub>y</sub>) қара: жылдамдау кезінде ол нөлден жоғары көтеріліп, шамамен тұрақты болады. Осы тұрақты мән — дененің <b>үдеуі</b>. Тоқтаған сәтте сызық теріс мәнге түседі: тежелу.','Тексеру: дәл сол қозғалыстың жолын <i>s</i> сызғышпен, уақытын <i>t</i> секундомермен өлшеп, төмендегі калькуляторға енгіз. Ол <i>a = 2s/t²</i> бойынша есептеп, датчиктің көрсетуімен салыстырады.','Тәжірибені 3 рет қайтала, орташа мәнін жұмыс парағына жаз.'],
+  calc:'2st',
+  own:{q:'Көлбеу жазықтықтың бұрышы артқанда сырғанаған телефонның үдеуі қалай өзгереді?',x:'Бұрыш α, °',y:'Үдеу a, м/с²',ideas:['Көлбеу жазықтықтың бұрышын өзгерт','Итеру күшін өзгерт','Арбашаға жүк қосып, массасын өзгерт','Велосипедтің жылдамдауы мен тежелуі','Лифт жүре бастағандағы үдеу']}},
+ 10:{title:'Үдеу векторы және қозғалыс графиктері',code:'10.1.1.1',
+  aim:['Үдеуді <b>векторлық шама</b> ретінде, оның осьтерге проекциялары (құраушылары) арқылы анықтайсың.','v(t) графигінің көлбеулігінен үдеуді, ал графиктің астындағы ауданнан орын ауыстыруды табасың.','Акселерометрдің үш осі бойынша a<sub>x</sub>, a<sub>y</sub>, a<sub>z</sub> құраушыларын өлшеп, үдеудің модулін есептейсің.','Датчик нені өлшейтінін (ауырлық күшінің әсері, инерциялық емес санақ жүйесі) түсіндіресің.'],
+  def:['<b>Лездік үдеу</b> — жылдамдық векторының өзгерісінің осы өзгеріс болған өте аз уақыт аралығына қатынасы (Δt → 0). Үдеу векторының бағыты жылдамдық өзгерісінің Δv⃗ бағытымен бірдей.','Қисықсызықты қозғалыста үдеудің екі құраушысы болады: жылдамдықтың шамасын өзгертетін <b>тангенциал</b> үдеу a<sub>τ</sub> және бағытын өзгертетін <b>нормаль</b> (центрге тартқыш) үдеу a<sub>n</sub>.'],
+  defNote:'Ньютонның екінші заңы бойынша үдеуді денеге әсер ететін тең әсерлі күш тудырады: a⃗ = F⃗ / m. Акселерометр «меншікті үдеуді» өлшейді, сондықтан тыныш жатқан телефон жоғары бағытталған ≈ 9,8 м/с² көрсетеді.',
+  formulas:[{eq:'a⃗ = '+F('Δv⃗','Δt'),cap:'Үдеу векторы'},{eq:'a<sub>x</sub> = '+F('v<sub>x</sub> − v<sub>0x</sub>','t'),cap:'Үдеудің x осіне проекциясы'},{eq:'|a| = √(a<sub>x</sub>² + a<sub>y</sub>² + a<sub>z</sub>²)',cap:'Үдеудің модулі құраушылары арқылы'},{eq:'a = √(a<sub>τ</sub>² + a<sub>n</sub>²),  a<sub>n</sub> = '+F('v²','R'),cap:'Қисықсызықты қозғалыстағы толық үдеу'},{eq:'s = '+F('v₀ + v','2')+'·t',cap:'v(t) графигінің астындағы аудан (теңүдемелі қозғалыс)'}],
+  legend:[['a⃗','үдеу векторы, м/с²'],['aₓ, a_y, a_z','үдеудің осьтерге проекциялары'],['a<sub>τ</sub>, a<sub>n</sub>','тангенциал және нормаль үдеу'],['R','траекторияның қисықтық радиусы, м'],['Δt','уақыт аралығы, с']],
+  examples:[
+   {q:'Телефон акселерометрі («g-сыз» режимі) a<sub>x</sub> = 0,6 м/с², a<sub>y</sub> = 0,8 м/с², a<sub>z</sub> = 0 көрсетті. Үдеудің модулі қандай?',giv:'a<sub>x</sub> = 0,6 м/с²<br>a<sub>y</sub> = 0,8 м/с²<br>a<sub>z</sub> = 0<br>|a| — ?',sol:'|a| = √(0,6² + 0,8² + 0²) = √(0,36 + 0,64) = √1 = 1 м/с²',ans:'|a| = 1 м/с²'},
+   {q:'v(t) графигі түзу: t = 0 кезде v = 2 м/с, t = 4 с кезде v = 10 м/с. Үдеуді және 4 с ішіндегі жолды тап.',giv:'v₀ = 2 м/с<br>v = 10 м/с<br>t = 4 с<br>a, s — ?',sol:'Графиктің көлбеулігі: a = (10 − 2) / 4 = 2 м/с².<br>Трапецияның ауданы: s = (2 + 10) / 2 · 4 = 24 м.',ans:'a = 2 м/с², s = 24 м'},
+   {q:'Автокөлік радиусы 50 м бұрылыста 10 м/с жылдамдықпен келе жатып, жылдамдығын 1 м/с² үдеумен арттырады. Толық үдеуі қандай?',giv:'v = 10 м/с<br>R = 50 м<br>a<sub>τ</sub> = 1 м/с²<br>a — ?',sol:'a<sub>n</sub> = v² / R = 100 / 50 = 2 м/с².<br>a = √(1² + 2²) = √5 ≈ 2,24 м/с²',ans:'a ≈ 2,24 м/с²'}],
+  problems:[
+   {q:'Акселерометр a<sub>x</sub> = 3 м/с², a<sub>y</sub> = 4 м/с², a<sub>z</sub> = 0 көрсетті. Үдеудің модулін тап.',ans:5,unit:'м/с²',hint:'|a| = √(aₓ² + a_y² + a_z²).',sol:'|a| = √(9 + 16) = √25 = 5 м/с²'},
+   {q:'Дене 5 м/с бастапқы жылдамдықпен қозғалып, −0,5 м/с² үдеумен тежеледі. Ол тоқтағанға дейін қандай жол жүреді?',ans:25,unit:'м',hint:'v² − v₀² = 2a·s, мұнда v = 0.',sol:'s = (0 − 5²) / (2 · (−0,5)) = −25 / −1 = 25 м'},
+   {q:'Массасы 0,2 кг телефонға 0,3 Н тең әсерлі күш әсер етеді. Телефонның үдеуі қандай?',ans:1.5,unit:'м/с²',hint:'Ньютонның екінші заңы: a = F / m.',sol:'a = 0,3 / 0,2 = 1,5 м/с²'}],
+  sensorIntro:'Акселерометр үш өзара перпендикуляр ось бойынша үдеудің проекцияларын өлшейді: x — экранның ені бойымен, y — ұзындығы бойымен, z — экранға перпендикуляр. Датчик тіректің әсерін сезетіндіктен, тыныш тұрған телефон ауырлық күшіне қарсы бағытталған g ≈ 9,8 м/с² векторын көрсетеді. «g-сыз» режимінде бағдарлама g-ны алып тастап, тек қозғалыс үдеуін береді.',
+  how:['«g-сыз» белгісін қоймай «Бастау» бас. Телефонды үстелге жатқыз: a<sub>z</sub> ≈ 9,8 м/с², ал |a| ≈ g. Телефонды тік ұста: енді a<sub>y</sub> ≈ 9,8 м/с². Бұл бір ғана g векторының әртүрлі осьтерге проекциялары.','Телефонды қандай да бір бұрышқа қисайт. Көрсетулерден |a| = √(aₓ² + a_y² + a_z²) ≈ 9,8 м/с² екенін тексер.','«g-сыз» белгісін қой. Телефонды y осі бойымен жылдам итеріп, кейін тоқтат. Жылдамдау кезінде a<sub>y</sub> &gt; 0, тежелу кезінде a<sub>y</sub> &lt; 0: үдеу векторы бағытын өзгертеді.','a<sub>y</sub>(t) графигінен үдеу тұрақты болған уақыт аралығын тауып, жылдамдықты v = a·t бойынша бағала. Нәтижені 2s/t² мәнімен салыстыр (калькулятор төменде).'],
+  calc:'2st',
+  own:{q:'Тең әсерлі күш (жүктің салмағы) өзгергенде арбашаның үдеуі қалай өзгереді? (F = ma тексеру)',x:'Тартушы жүктің массасы, г',y:'Үдеу a, м/с²',ideas:['F = ma заңын тексер','Бұрылыстағы толық үдеу','Лифттің үдеуі және салмақ','Секіру кезіндегі үдеу векторы','Көлбеу жазықтықтағы a = g(sinα − μcosα)']}}
+};
+
+/* ---------- навигация (артқа батырмасы үшін тізбек) ---------- */
+let current=null,raf=0;const NAV=[];
+function setHead(t,s){document.getElementById('htitle').textContent=t;document.getElementById('hsub').textContent=s;}
+function render(){stopCurrent();$app.innerHTML='';NAV[NAV.length-1]();document.getElementById('back').style.display=NAV.length>1?'block':'none';window.scrollTo(0,0);}
+function go(view){NAV.push(view);if(NAV.length>1){try{history.pushState({n:NAV.length},'');}catch(e){}}render();}
+function back(){if(NAV.length>1)history.back();}
+window.addEventListener('popstate',()=>{if(NAV.length>1){NAV.pop();render();}});
+function home(){NAV.length=0;go(homeView);}
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+function homeView(){setHead('Физика зертханасы','FizLabKZ · смартфон датчиктерімен өлшеу');
   const standalone=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
   if(IS_IOS&&!IN_APP&&!standalone)$app.appendChild(el('div','install','<b>Айфонға орнату</b>Safari-де төмендегі «Бөлісу» батырмасын (⬆) басып, «На экран «Домой»» / «Add to Home Screen» таңдаңыз. Сонда FizLabKZ белгішемен ашылады және интернетсіз жұмыс істейді.'));
-  SECTIONS.forEach(s=>{const sec=el('section','sec');sec.style.setProperty('--c',s.c);sec.appendChild(el('h2','',s.name));if(s.note)sec.appendChild(el('p','note',s.note));
-    s.items.forEach(id=>{const x=EXP[id];const b=el('button','item',`<div class="ic">${x.icon}</div><div><b>${x.title}</b><span>${x.grade}</span></div>`);b.onclick=()=>open(id,s.c);sec.appendChild(b);});$app.appendChild(sec);});
-  if(WEB_NOTE)$app.appendChild(el('p','hint',WEB_NOTE));
-  {const ab=el('button','item','<div class="ic" style="background:#1E2A44">i</div><div><b>Бағдарлама туралы</b><span>Мақсаты, мазмұны, қолдану тәртібі, авторы</span></div>');ab.onclick=about;$app.appendChild(ab);}
-  window.scrollTo(0,0);}
-function open(id,color){const x=EXP[id];document.getElementById('back').style.display='block';document.getElementById('htitle').textContent=x.title;document.getElementById('hsub').textContent=x.grade;
-  $app.innerHTML='';const root=el('div','exp');root.style.setProperty('--sec',color);$app.appendChild(root);
-  root.appendChild(el('details','',`<summary>Теория</summary>${x.theory}`));
-  const d=el('details','',`<summary>Тәжірибені қалай жүргізу керек</summary><ol>${x.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`);d.open=true;root.appendChild(d);
-  const ctrl=el('div','ctrl');const go=button(ctrl,'Бастау','main');root.appendChild(ctrl);const st=el('div','status');root.appendChild(st);
+  const mode=lsGet('fl_mode','grade');
+  const m=el('div','modes');[['grade','Сыныптар бойынша'],['sec','Бөлімдер бойынша']].forEach(([k,t])=>{const b=el('button',k===mode?'on':'',t);b.onclick=()=>{lsSet('fl_mode',k);render();};m.appendChild(b);});$app.appendChild(m);
+  if(mode==='grade'){
+    $app.appendChild(el('p','lead2','Сыныбыңды таңда'));
+    const g=el('div','grades');
+    [7,8,9,10,11].forEach(n=>{const its=gradeItems(n),full=its.filter(id=>LESSONS[id]&&LESSONS[id][n]).length;
+      const b=el('button','gcard',`<b>${n}</b><span>сынып</span><small>${its.length} тақырып</small>`);b.style.setProperty('--c',GRADES[n].c);b.onclick=()=>{lsSet('fl_grade',String(n));go(()=>gradeView(n));};g.appendChild(b);});
+    $app.appendChild(g);
+    $app.appendChild(el('p','hint','Әр тақырыпта: оқушы нені анықтайды, анықтама, формула, мысалдар, есептер, телефон датчигімен өлшеу және өз тәжірибеңді құрастыру.'));
+  }else{
+    SECTIONS.forEach(s=>{const sec=el('section','sec');sec.style.setProperty('--c',s.c);sec.appendChild(el('h2','',s.name));
+      s.items.forEach(id=>{const x=EXP[id];const b=el('button','item',`<div class="ic">${x.icon}</div><div><b>${x.title}</b><span>${x.grade}</span></div>`);b.onclick=()=>go(()=>expView(id,s.c));sec.appendChild(b);});$app.appendChild(sec);});
+    if(WEB_NOTE)$app.appendChild(el('p','hint',WEB_NOTE));}
+  {const ab=el('button','item','<div class="ic" style="background:#1E2A44">i</div><div><b>Бағдарлама туралы</b><span>Мақсаты, мазмұны, қолдану тәртібі, авторы</span></div>');ab.onclick=()=>go(aboutView);$app.appendChild(ab);}}
+
+function gradeView(g){setHead(g+'-сынып','Тақырыпты таңда');const its=gradeItems(g);
+  SECTIONS.forEach(s=>{const mine=s.items.filter(id=>its.includes(id));if(!mine.length)return;
+    const sec=el('section','sec');sec.style.setProperty('--c',s.c);sec.appendChild(el('h2','',s.name));
+    mine.forEach(id=>{const x=EXP[id],L=LESSONS[id]&&LESSONS[id][g];
+      const b=el('button','item',`<div class="ic">${x.icon}</div><div><b>${L?L.title:x.title}${L?'<span class="tag">сабақ</span>':''}</b><span>${L?'Тәжірибе: '+x.title+' · '+L.code:'Тәжірибе · сабақ мәтіні дайындалуда'}</span></div>`);
+      b.onclick=()=>go(()=>lessonView(id,g,s.c));sec.appendChild(b);});$app.appendChild(sec);});
+  if(WEB_NOTE&&GRADES[g].items.some(id=>ANDROID_ONLY.includes(id)))$app.appendChild(el('p','hint',WEB_NOTE));}
+
+function expView(id,color){const x=EXP[id];setHead(x.title,x.grade);mountExp($app,id,color,{theory:x.theory,steps:x.steps});}
+
+/* тәжірибені (датчик, график, нәтиже) берілген жерге орнату */
+function mountExp(host,id,color,opt){const x=EXP[id];opt=opt||{};
+  const root=el('div','exp');root.style.setProperty('--sec',color);host.appendChild(root);
+  if(opt.theory)root.appendChild(el('details','',`<summary>Теория</summary>${opt.theory}`));
+  if(opt.steps){const d=el('details','',`<summary>Тәжірибені қалай жүргізу керек</summary><ol>${opt.steps.map(s=>`<li>${s}</li>`).join('')}</ol>`);d.open=true;root.appendChild(d);}
+  const ctrl=el('div','ctrl');const go_=button(ctrl,'Бастау','main');root.appendChild(ctrl);const st=el('div','status');root.appendChild(st);
   const ui={err(m){st.textContent=m;st.className='status err';},info(m){st.textContent=m;st.className='status info';},ok(){if(st.classList.contains('err')){st.textContent='';st.className='status';}}};
   const inst=x.build(root,ui);const g0=root.querySelector('.ro-grid');if(g0){root.insertBefore(ctrl,g0);root.insertBefore(st,g0);}let on=false,chk;
-  go.onclick=async()=>{if(!on){try{st.textContent='';st.className='status';await inst.start(ui);on=true;go.textContent='Тоқтату';go.classList.add('on');
+  go_.onclick=async()=>{if(!on){try{st.textContent='';st.className='status';await inst.start(ui);on=true;go_.textContent='Тоқтату';go_.classList.add('on');
         if(inst.motion){const t0=performance.now();chk=setTimeout(()=>{if(Motion.last<t0)ui.err('Қозғалыс датчигінен дерек келмеді. Телефонда бұл датчик болмауы мүмкін.');},2000);}
         if(inst.orient){const t0=performance.now();chk=setTimeout(()=>{if(Orient.last<t0)ui.err('Компастан дерек келмеді. Бұл құрылғыда компас болмауы мүмкін.');},2500);}}
       catch(e){ui.err(e&&e.user?e.message:'Датчикке рұқсат берілмеді. Телефон баптауларынан осы қосымшаға рұқсат беріңіз.');}}
-    else{clearTimeout(chk);inst.stop();on=false;go.textContent='Бастау';go.classList.remove('on');}};
-  current={inst,isOn:()=>on};window.scrollTo(0,0);}
+    else{clearTimeout(chk);inst.stop();on=false;go_.textContent='Бастау';go_.classList.remove('on');}};
+  current={inst,isOn:()=>on};return root;}
 function stopCurrent(){if(current&&current.isOn())current.inst.stop();current=null;}
 function loop(){if(current&&current.inst.frame)current.inst.frame();raf=requestAnimationFrame(loop);}
-document.getElementById('back').onclick=home;
+
+/* ---------- сабақ экраны ---------- */
+function num(s){return parseFloat(String(s).replace(',','.').replace('−','-'));}
+function kz(v,d){return fmt(v,d).replace('.',',');}
+function stepCard(root,n,id,title){const s=el('section','step');s.id=id;s.appendChild(el('h3','',`<i>${n}</i>${title}`));root.appendChild(s);return s;}
+
+function lessonView(id,g,color){const x=EXP[id],L=LESSONS[id]&&LESSONS[id][g],sec=secOf(id);
+  setHead(L?L.title:x.title,g+'-сынып · '+(sec?sec.name:''));
+  const root=el('div','lsn');root.style.setProperty('--sec',color);$app.appendChild(root);
+  if(!L){root.appendChild(el('div','lsn-top',`<h2>${x.title}</h2><p>${g}-сынып · ${x.grade}</p>`));
+    root.appendChild(el('div','soon-box','Бұл тақырыптың толық сабағы (мақсат, анықтама, формула, мысалдар, есептер) дайындалуда. Әзірге қысқаша теорияны оқып, датчикпен өлшеу жүргізіп, өз тәжірибеңді құрастыра аласың.'));
+    const t=stepCard(root,1,'s-th','Қысқаша теория');t.insertAdjacentHTML('beforeend',x.theory);
+    const m=stepCard(root,2,'s-sen','Датчик арқылы өлшеу');mountExp(m,id,color,{steps:x.steps});
+    ownExp(stepCard(root,3,'s-own','Өз тәжірибеңді құрастыр'),id+'_'+g,{q:'',x:'Өзгертетін шама',y:'Өлшенген шама',ideas:[]});return;}
+  root.appendChild(el('div','lsn-top',`<h2>${L.title}</h2><p>${g}-сынып · оқу мақсаты ${L.code} · тәжірибе: ${x.title}</p>`));
+  const names=[['s-aim','Мақсат'],['s-def','Анықтама'],['s-f','Формула'],['s-ex','Мысалдар'],['s-pr','Есептер'],['s-sen','Датчикпен өлшеу'],['s-own','Өз тәжірибең']];
+  const nav=el('nav','lsn-nav');names.forEach(([a,t],i)=>{const l=el('a','',`${i+1}. ${t}`);l.href='#'+a;l.onclick=e=>{e.preventDefault();document.getElementById(a).scrollIntoView({behavior:'smooth'});};nav.appendChild(l);});root.appendChild(nav);
+  /* 1 */ stepCard(root,1,'s-aim','Оқушы нені анықтайды').insertAdjacentHTML('beforeend','<p>Бұл сабақта сен:</p><ul>'+L.aim.map(a=>`<li>${a}</li>`).join('')+'</ul>');
+  /* 2 */ stepCard(root,2,'s-def','Анықтама').insertAdjacentHTML('beforeend',L.def.map(d=>`<p class="def">${d}</p>`).join('')+(L.defNote?`<p>${L.defNote}</p>`:''));
+  /* 3 */ stepCard(root,3,'s-f','Формула').insertAdjacentHTML('beforeend','<div class="fbox">'+L.formulas.map(f=>`<div class="fml"><div class="eq">${f.eq}</div><div class="cap">${f.cap}</div></div>`).join('')+'</div><div class="legendf">'+L.legend.map(([s,t])=>`<div><b>${s}</b> — ${t}</div>`).join('')+'</div>');
+  /* 4 */ {const s=stepCard(root,4,'s-ex','Мысалдар (шығарылған есептер)');L.examples.forEach((e,i)=>s.insertAdjacentHTML('beforeend',`<div class="ex"><div class="q"><em>${i+1}-мысал.</em>${e.q}</div><div class="cols"><div><small>Берілгені</small>${e.giv}</div><div><small>Шешуі</small>${e.sol}</div></div><div class="ans">Жауабы: ${e.ans}</div></div>`));}
+  /* 5 */ {const s=stepCard(root,5,'s-pr','Есептер: өзің шығар');s.appendChild(el('p','hint','Жауабыңды санмен жаз да, «Тексеру» бас. Бөлшекті үтірмен де, нүктемен де жазуға болады.'));
+    L.problems.forEach((p,i)=>{const b=el('div','ex prob',`<div class="q"><em>${i+1}-есеп.</em>${p.q}</div><div class="row"><input inputmode="decimal" placeholder="жауап"><span class="unit">${p.unit}</span><button class="btn">Тексеру</button><button class="btn">Шешуі</button></div><div class="verdict"></div><div class="sol"><b>Көмек:</b> ${p.hint}<br><b>Шешуі:</b> ${p.sol}</div>`);
+      const [inp]=b.getElementsByTagName('input'),[chkB,solB]=b.getElementsByTagName('button'),vd=b.querySelector('.verdict'),so=b.querySelector('.sol');let tries=0;
+      chkB.onclick=()=>{const v=num(inp.value);if(!isFinite(v)){vd.textContent='Алдымен жауапты сан түрінде жаз.';vd.className='verdict no';return;}
+        if(Math.abs(v-p.ans)<=Math.max(.02*Math.abs(p.ans),.011)){vd.textContent='Дұрыс! Жарайсың.';vd.className='verdict ok';}
+        else{tries++;vd.textContent=tries<2?'Қате. Формуланы тағы бір тексеріп көр.':'Қате. «Шешуі» батырмасын басып, көмекті қара.';vd.className='verdict no';}};
+      solB.onclick=()=>so.classList.toggle('on');s.appendChild(b);});}
+  /* 6 */ {const s=stepCard(root,6,'s-sen','Датчик арқылы қалай анықтаймыз');s.insertAdjacentHTML('beforeend',`<p>${L.sensorIntro}</p><ol class="how">${L.how.map(h=>`<li>${h}</li>`).join('')}</ol>`);
+    const box=el('div','sensor-box');s.appendChild(box);mountExp(box,id,color,{});
+    if(L.calc==='2st')calc2st(s);}
+  /* 7 */ ownExp(stepCard(root,7,'s-own','Өз тәжірибеңді құрастыр'),id+'_'+g,L.own);}
+
+/* a = 2s/t² калькуляторы және датчикпен салыстыру */
+function calc2st(host){const c=el('div','calc','<h4>Нәтижені тексер: a = 2s / t²</h4>');host.appendChild(c);
+  const S=numInput(c,'Жүрген жол s','0.5','м'),T=numInput(c,'Қозғалыс уақыты t','0.8','с'),A=numInput(c,'Датчик көрсеткен үдеу a','','м/с²');
+  const r=el('div','res','');c.appendChild(r);const upd=()=>{const s=S(),t=T(),a=A();if(!(s>0&&t>0)){r.textContent='s пен t мәнін енгіз.';return;}
+    const ac=2*s/(t*t);let h='Есептелген үдеу: a = '+kz(ac,2)+' м/с²';if(a>0)h+='<br>Салыстырмалы ауытқу: δ = |a<sub>дат</sub> − a<sub>есеп</sub>| / a<sub>есеп</sub> = '+kz(Math.abs(a-ac)/ac*100,0)+' %';r.innerHTML=h;};
+  c.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();}
+
+/* «Өз тәжірибеңді құрастыр»: зерттеу жоспары, өлшеу кестесі, график; телефонда сақталады */
+function ownExp(host,key,o){const K='fl_own_'+key;let d={};try{d=JSON.parse(lsGet(K,'{}'))||{};}catch(e){d={};}
+  d.rows=d.rows||[['',''],['',''],['','']];
+  const w=el('div','own');host.appendChild(w);
+  w.appendChild(el('p','',o.q?`Мысал сұрақ: <b>${o.q}</b>`:'Өз зерттеу сұрағыңды қой, жоспар құр, өлше және қорытынды жаса.'));
+  if(o.ideas&&o.ideas.length){const ib=el('div','');o.ideas.forEach(t=>ib.appendChild(el('span','idea',t)));w.appendChild(ib);}
+  const fields=[['q','1. Зерттеу сұрағым','Мысалы: '+(o.q||'…')],['h','2. Болжамым (гипотеза)','Мен … деп ойлаймын, себебі …'],['v','3. Нені өзгертемін, нені өлшеймін, нені тұрақты ұстаймын','Өзгертемін: … Өлшеймін: … Тұрақты: …'],['p','4. Жүргізу қадамдары','1) … 2) … 3) …']];
+  const save=()=>lsSet(K,JSON.stringify(d));
+  fields.forEach(([k,l,ph])=>{w.appendChild(el('label','f',l));const t=el('textarea');t.placeholder=ph;t.value=d[k]||'';t.oninput=()=>{d[k]=t.value;save();};w.appendChild(t);});
+  w.appendChild(el('label','f','5. Өлшеу нәтижелері'));
+  const xl=el('input','t');xl.value=d.xl||o.x;xl.oninput=()=>{d.xl=xl.value;save();redraw();};const yl=el('input','t');yl.value=d.yl||o.y;yl.oninput=()=>{d.yl=yl.value;save();redraw();};
+  const hdr=el('div','',''),hx=el('label','f','Бағандар атауы (өзгертуге болады):');hdr.appendChild(hx);hdr.appendChild(xl);hdr.appendChild(yl);w.appendChild(hdr);
+  const tb=el('table','');w.appendChild(tb);const sc=new Scatter(w,{xlab:'',ylab:'',color:'var(--sec)',nofit:1,h:180});
+  const redraw=()=>{sc.clear();sc.opt.xlab=xl.value;sc.opt.ylab=yl.value;sc.opt.color=getComputedStyle(w).getPropertyValue('--sec').trim()||'#2F6FB5';d.rows.forEach(([a,b])=>{const X=num(a),Y=num(b);if(isFinite(X)&&isFinite(Y))sc.add(X,Y);});sc.dirty=true;sc.draw();};
+  const table=()=>{tb.innerHTML=`<tr><th>№</th><th>${xl.value}</th><th>${yl.value}</th></tr>`;d.rows.forEach((r,i)=>{const tr=el('tr','',`<td>${i+1}</td><td><input inputmode="decimal" value="${r[0]}"></td><td><input inputmode="decimal" value="${r[1]}"></td>`);
+      const [a,b]=tr.getElementsByTagName('input');a.oninput=()=>{r[0]=a.value;save();redraw();};b.oninput=()=>{r[1]=b.value;save();redraw();};tb.appendChild(tr);});};
+  xl.addEventListener('input',table);yl.addEventListener('input',table);
+  table();
+  const ctrl=el('div','ctrl');const add=button(ctrl,'+ Жол қосу');const cp=button(ctrl,'Мәтінін көшіру');const clr=button(ctrl,'Тазалау');w.insertBefore(ctrl,sc.c);
+  add.onclick=()=>{d.rows.push(['','']);save();table();};
+  w.appendChild(el('label','f','6. Қорытынды: болжамым расталды ма? Нәтижеге не әсер етті?'));const cn=el('textarea');cn.value=d.c||'';cn.oninput=()=>{d.c=cn.value;save();};w.appendChild(cn);
+  const msg=el('p','hint','Жазғаның осы телефонда сақталады.');w.appendChild(msg);
+  cp.onclick=()=>{const txt=fields.map(([k,l])=>l+'\n'+(d[k]||''))
+      .concat(['5. Өлшеу нәтижелері\n'+xl.value+' | '+yl.value+'\n'+d.rows.filter(r=>r[0]||r[1]).map(r=>r[0]+' | '+r[1]).join('\n'),'6. Қорытынды\n'+(d.c||'')]).join('\n\n');
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{msg.textContent='Көшірілді: енді WhatsApp-қа немесе Word-қа қоюға болады.';},()=>{msg.textContent='Көшіру мүмкін болмады.';});};
+  clr.onclick=()=>{d={rows:[['',''],['',''],['','']]};save();host.innerHTML=host.querySelector('h3').outerHTML;ownExp(host,key,o);};
+  requestAnimationFrame(redraw);}
+
+document.getElementById('back').onclick=back;
 /* ---------- «Бағдарлама туралы» ---------- */
-function about(){stopCurrent();document.getElementById('back').style.display='block';
+function aboutView(){stopCurrent();document.getElementById('back').style.display='block';
   document.getElementById('htitle').textContent='Бағдарлама туралы';document.getElementById('hsub').textContent='FizLabKZ · анықтама';
   const n=SECTIONS.reduce((a,s)=>a+s.items.length,0);
   const list=SECTIONS.map(s=>`<li><b>${s.name}</b> (${s.items.length}): ${s.items.map(id=>EXP[id].title).join('; ')}</li>`).join('');
@@ -654,16 +886,16 @@ function about(){stopCurrent();document.getElementById('back').style.display='bl
     <ul><li>Акселерометр — үдеу, салмақ, көлбеу бұрыш</li><li>Гироскоп — бұрыштық жылдамдық, тербелістер</li><li>Микрофон — дыбыс, жиілік, уақыт аралықтары</li><li>Компас — магнит өрісінің бағыты</li><li>Камера — жарықталу мен түс</li><li>GPS — орын, жол және жылдамдық</li>
     <li>Android қосымшасында қосымша: магнитометр, жарық датчигі, барометр</li></ul></details>
   <details><summary>Қалай қолдану керек</summary>
-    <ol><li>Бөлім мен тәжірибені таңдаңыз, «Тәжірибені қалай жүргізу керек» бөлімін оқыңыз.</li><li>«Бастау» батырмасын басып, телефон сұраған рұқсатты (қозғалыс, микрофон, камера, орын) беріңіз.</li><li>Өлшеу жүргізіп, нәтижені жұмыс парағына жазыңыз. Сабақта оқушылар жұпта жұмыс істейді: біреуі өлшейді, екіншісі жазады.</li><li>Кейбір тәжірибелерге (Доплер, соққылар, дыбыс деңгейі) екі телефон керек: біреуі дыбыс шығарады, екіншісі тыңдайды.</li></ol></details>
+    <ol><li>Сыныбыңды (7–11) және тақырыпты таңдаңыз. Сабақ ретімен оқылады: мақсат, анықтама, формула, мысалдар, есептер, датчикпен өлшеу, өз тәжірибең. Бөлімдер бойынша тізім де бар.</li><li>«Бастау» батырмасын басып, телефон сұраған рұқсатты (қозғалыс, микрофон, камера, орын) беріңіз.</li><li>Өлшеу жүргізіп, нәтижені жұмыс парағына жазыңыз. Сабақта оқушылар жұпта жұмыс істейді: біреуі өлшейді, екіншісі жазады.</li><li>Кейбір тәжірибелерге (Доплер, соққылар, дыбыс деңгейі) екі телефон керек: біреуі дыбыс шығарады, екіншісі тыңдайды.</li></ol></details>
   <details><summary>Телефонға орнату</summary>
     <p><b>Айфон:</b> Safari-де fizlabkz.github.io сайтын ашып, «Бөлісу» (⬆) → «На экран «Домой»» таңдаңыз.</p>
     <p><b>Андроид:</b> Chrome-да ⋮ мәзірі → «Добавить на главный экран» немесе «Установить приложение».</p>
     <p>Бір рет ашылған соң бағдарлама интернетсіз жұмыс істейді, сондықтан желісі нашар ауылдық мектептерде де қолдануға болады.</p></details>
   <details><summary>Шектеулер</summary>
     <ul><li>Датчиктер жиынтығы телефон моделіне тәуелді: кейбір телефондарда барометр немесе гироскоп болмауы мүмкін.</li><li>Айфонның браузері магнитометр, жарық датчигі мен барометрді ашпайды, сондықтан бұл үш тәжірибе тек Android қосымшасында бар.</li><li>Телефон микрофоны мен камерасы калибрленбеген, сондықтан дыбыс деңгейі мен жарықталу салыстырмалы бірлікпен беріледі.</li></ul></details>
-  <p class="hint">Нұсқа 2.2 · 2026</p></div>`;
+  <p class="hint">Нұсқа 3.0 · 2026</p></div>`;
   window.scrollTo(0,0);}
-document.getElementById('info').onclick=about;
+document.getElementById('info').onclick=()=>go(aboutView);
 
 home();loop();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!IN_APP){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
