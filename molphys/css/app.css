@@ -144,3 +144,6 @@ ol.zjq p{margin:0}
 .row.between{justify-content:space-between}
 .flexwrap{flex-wrap:wrap;gap:8px}
 @media print{header.top,nav,footer,#zjCtrl,.btns,.hint3d,.zjtasks{display:none!important}.lab{grid-template-columns:1fr}body{background:#fff}}
+/* есеп шешімі: қадамдар бірте-бірте ашылады */
+details.prob ol.steps li{display:list-item;border:0;border-radius:0;padding:2px 0}
+details.prob ol.steps li[hidden],details.prob .pans[hidden],[data-next][hidden]{display:none!important}
